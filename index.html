@@ -1,0 +1,1744 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IT Governance — Infraestructura Física de Red (ID 202663-1) | IPN ESCOM</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tipografías: Plus Jakarta Sans, Inter y JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            guinda: {
+              DEFAULT: '#6C1D45',
+              dark: '#4D1230',
+              light: '#8A2A5B',
+              soft: '#FDF4F8',
+              border: '#F2D2E1'
+            },
+            marino: {
+              DEFAULT: '#003366',
+              dark: '#001F3F',
+              light: '#0F4F8F',
+              soft: '#F0F6FC',
+              border: '#C9DDF2'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          },
+          boxShadow: {
+            card: '0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 6px 20px -4px rgba(15, 23, 42, 0.06)',
+            elevated: '0 12px 32px -8px rgba(0, 31, 63, 0.14)'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    body {
+      background-color: #F8FAFC;
+      color: #0F172A;
+      overflow-x: clip;
+    }
+
+    /* Animaciones suaves de entrada al hacer scroll */
+    .reveal-card {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.65s var(--ease-out-expo), transform 0.65s var(--ease-out-expo);
+    }
+
+    .reveal-card.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Micro-interacción elegante en tarjetas */
+    .hover-lift {
+      transition: transform 0.28s var(--ease-out-expo), box-shadow 0.28s var(--ease-out-expo), border-color 0.28s var(--ease-out-expo);
+    }
+    .hover-lift:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.09);
+    }
+
+    /* Pulso sutil de estado activo */
+    @keyframes softPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(1.15); }
+    }
+    .animate-soft-pulse {
+      animation: softPulse 2.4s ease-in-out infinite;
+    }
+
+    /* Respeto estricto a usuarios con movimiento reducido */
+    @media (prefers-reduced-motion: reduce) {
+      .reveal-card,
+      .hover-lift,
+      .animate-soft-pulse,
+      * {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+      .reveal-card {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+
+    /* Scrollbar sutil */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+
+    /* Estilos para impresión / exportación a PDF */
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #FFFFFF !important;
+        color: #000000 !important;
+        font-size: 10.5pt;
+      }
+      .reveal-card {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+      section.rubric-section {
+        display: block !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+        margin-bottom: 20px !important;
+        box-shadow: none !important;
+        border: 1px solid #CBD5E1 !important;
+      }
+      .print-container {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased text-slate-800">
+
+  <!-- Barra superior de progreso de lectura -->
+  <div class="no-print fixed top-0 left-0 right-0 z-50 h-1 bg-slate-200/70">
+    <div id="scrollProgress" class="h-full w-0 bg-gradient-to-r from-guinda via-guinda-light to-marino transition-[width] duration-150 ease-out"></div>
+  </div>
+
+  <!-- Navegación sticky superior -->
+  <header class="no-print sticky top-1 z-40 mx-auto max-w-[1440px] px-3 sm:px-6 lg:px-8 pt-2">
+    <div class="bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-2xl shadow-card px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Identidad institucional y del servicio -->
+      <div class="flex items-center gap-3 min-w-0">
+        <button
+          id="btnDrawerToggle"
+          type="button"
+          aria-label="Abrir índice del proyecto"
+          class="lg:hidden p-2 rounded-xl border border-slate-200 text-marino-dark hover:bg-slate-50 transition cursor-pointer"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+
+        <a href="#sec-portada" class="flex items-center gap-2.5 group min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-guinda to-guinda-dark text-white font-display font-extrabold text-xs flex items-center justify-center shadow-sm group-hover:scale-[1.03] transition-transform shrink-0">
+            IPN
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="font-display font-bold text-sm sm:text-base text-marino-dark truncate">
+                IT Governance • 7CV4
+              </span>
+              <span class="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-marino-soft text-marino border border-marino-border">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-soft-pulse"></span>
+                ID 202663-1
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-500 truncate">
+              ESCOM • Infraestructura Física de Red • Prof. Palacios Solano Rocío
+            </p>
+          </div>
+        </a>
+      </div>
+
+      <!-- Buscador y acciones -->
+      <div class="flex items-center gap-2 flex-1 sm:flex-initial justify-end">
+        <div class="relative flex-1 sm:w-52 md:w-64">
+          <input
+            id="quickSearch"
+            type="search"
+            placeholder="Buscar SLA, VLAN, BIA, ISO..."
+            aria-label="Buscar en el proyecto"
+            class="w-full pl-8 pr-7 py-1.5 text-xs rounded-xl border border-slate-200 bg-slate-50/80 text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-guinda/25 focus:border-guinda transition"
+          />
+          <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <button
+            id="btnClearSearch"
+            type="button"
+            aria-label="Limpiar búsqueda"
+            class="hidden absolute right-2 top-1.5 text-slate-400 hover:text-slate-600 text-xs font-bold px-1 cursor-pointer"
+          >
+            ×
+          </button>
+        </div>
+
+        <button
+          id="btnChecklistMode"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-guinda/30 bg-guinda-soft text-guinda hover:bg-guinda hover:text-white transition cursor-pointer shrink-0"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span class="hidden md:inline">Evaluación (19/19)</span>
+          <span class="md:hidden">Rúbrica</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="window.print()"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-marino-dark hover:bg-marino text-white shadow-sm transition cursor-pointer shrink-0"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+          <span class="hidden sm:inline">PDF / Imprimir</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Panel modal / desplegable de Vista de Evaluación (Rúbrica de 19 puntos) -->
+  <div id="checklistModal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-elevated max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 bg-gradient-to-r from-guinda-dark to-marino-dark text-white flex items-center justify-between">
+        <div>
+          <p class="text-[11px] font-mono uppercase tracking-wider text-rose-200">Verificación de Rúbrica • IT Governance</p>
+          <h3 class="font-display font-bold text-lg">Checklist de los 19 Puntos del Proyecto Final</h3>
+        </div>
+        <button id="btnCloseChecklist" type="button" aria-label="Cerrar evaluación" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer">
+          ×
+        </button>
+      </div>
+      <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span class="text-slate-600">Todos los requisitos de la profesora están cubiertos e integrados en esta aplicación.</span>
+        <span id="checklistScoreBadge" class="px-2.5 py-1 rounded-full font-mono font-bold bg-emerald-100 text-emerald-800">
+          19 / 19 Cumplidos
+        </span>
+      </div>
+      <div id="checklistItemsList" class="p-5 overflow-y-auto space-y-2 text-xs sm:text-sm"></div>
+      <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+        <button id="btnResetChecklist" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200/70 transition cursor-pointer">
+          Restablecer marcas
+        </button>
+        <button id="btnDoneChecklist" type="button" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-guinda text-white hover:bg-guinda-light transition cursor-pointer">
+          Listo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenedor principal con barra lateral de índice en escritorio -->
+  <div class="mx-auto max-w-[1440px] px-3 sm:px-6 lg:px-8 py-6 flex flex-col lg:flex-row gap-6 print-container">
+
+    <!-- Sidebar de índice de 19 puntos -->
+    <aside
+      id="sideDrawer"
+      class="no-print fixed lg:sticky top-20 left-0 z-30 h-[calc(100vh-6rem)] w-72 bg-white border border-slate-200 rounded-2xl shadow-card transform -translate-x-full lg:translate-x-0 transition-transform duration-300 flex flex-col shrink-0 overflow-hidden"
+    >
+      <div class="px-4 py-3.5 border-b border-slate-100 bg-gradient-to-r from-marino-soft to-guinda-soft/60">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-display font-bold uppercase tracking-wider text-marino-dark">Índice de Rúbrica</span>
+          <span class="text-[11px] font-mono font-semibold text-guinda">19 Puntos</span>
+        </div>
+        <p class="text-[11px] text-slate-600 mt-0.5">Navegación directa por apartado</p>
+      </div>
+
+      <nav id="sidebarIndexNav" class="flex-1 overflow-y-auto p-2.5 space-y-0.5 text-xs" aria-label="Índice de los 19 puntos"></nav>
+
+      <div class="p-3 border-t border-slate-100 bg-slate-50 text-[11px] text-slate-600">
+        <div class="flex items-center justify-between font-semibold text-slate-800">
+          <span>Grupo 7CV4</span>
+          <span class="font-mono text-marino">2026</span>
+        </div>
+        <p class="mt-0.5 truncate">J. Torres • H. G. Gutiérrez • F. Muñoz</p>
+      </div>
+    </aside>
+
+    <!-- Fondo oscuro para drawer móvil -->
+    <div id="drawerBackdrop" class="no-print fixed inset-0 z-20 hidden bg-slate-900/45 backdrop-blur-2xs lg:hidden"></div>
+
+    <!-- Columna principal de contenido -->
+    <main class="flex-1 min-w-0 space-y-8">
+
+      <!-- 1. PORTADA -->
+      <section id="sec-portada" data-rubric-point="1" class="rubric-section reveal-card bg-white rounded-2xl border border-slate-200 shadow-card overflow-hidden">
+        <div class="relative bg-gradient-to-br from-marino-dark via-marino to-guinda-dark text-white p-6 sm:p-10 lg:p-12">
+          <!-- Detalle geométrico sutil -->
+          <div class="pointer-events-none absolute -right-16 -top-16 w-72 h-72 rounded-full bg-white/5 blur-2xl"></div>
+          <div class="pointer-events-none absolute -left-16 -bottom-16 w-64 h-64 rounded-full bg-guinda/30 blur-2xl"></div>
+
+          <div class="relative flex flex-col md:flex-row md:items-start md:justify-between gap-6 border-b border-white/15 pb-7 mb-8">
+            <div class="space-y-1">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-mono tracking-wide text-rose-100 mb-2">
+                <span>INSTITUTO POLITÉCNICO NACIONAL</span>
+                <span>•</span>
+                <span>ESCOM</span>
+              </div>
+              <h2 class="font-display font-bold text-lg sm:text-xl text-white">
+                Escuela Superior de Cómputo — Ingeniería en Sistemas Computacionales
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-200">
+                Unidad de Aprendizaje: <strong class="text-white">Gobierno de TI (IT Governance)</strong> • Grupo: <strong class="font-mono text-white">7CV4</strong>
+              </p>
+              <p class="text-xs sm:text-sm text-rose-100/90">
+                Profesora: <strong class="text-white">Palacios Solano Rocío</strong> • Departamento de <strong class="text-white">Cómputo</strong>
+              </p>
+            </div>
+
+            <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 sm:min-w-[210px] shrink-0">
+              <p class="text-[11px] font-mono uppercase tracking-wider text-rose-200">Clave del Servicio</p>
+              <p class="font-display font-extrabold text-2xl text-white mt-0.5">ID 202663-1</p>
+              <p class="text-xs text-slate-200 mt-1">Ejecución: 24 ago — 05 dic 2026</p>
+              <div class="mt-2.5 pt-2.5 border-t border-white/15 flex items-center justify-between text-[11px] font-mono text-emerald-200">
+                <span>Disponibilidad SLA</span>
+                <span class="font-bold">99.0%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="relative max-w-4xl">
+            <p class="text-xs font-mono uppercase tracking-widest text-rose-200 mb-2">
+              Proyecto Final Integrador
+            </p>
+            <h1 class="font-display font-extrabold text-2xl sm:text-4xl lg:text-[2.7rem] leading-[1.15] text-white">
+              Infraestructura Física de Red del Departamento de Cómputo
+            </h1>
+            <p class="mt-4 text-sm sm:text-base text-slate-100/95 leading-relaxed max-w-3xl">
+              Arquitectura de red estructurada en topología de estrella extendida, alineación estratégica con <strong>COBIT</strong> y Balanced Scorecard, gestión operativa de servicios bajo <strong>ITIL</strong> (SLA / OLA), inventario de activos y análisis de riesgos con <strong>ISO/IEC 27001 / 27000</strong>, y continuidad de negocio bajo <strong>ISO 22301</strong>.
+            </p>
+          </div>
+        </div>
+
+        <!-- Tarjetas del equipo -->
+        <div class="p-6 sm:p-8 bg-slate-50/70">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-display font-bold text-sm uppercase tracking-wider text-slate-700">
+              Equipo Responsable del Proyecto
+            </h3>
+            <span class="text-xs font-mono text-slate-500">Horario: L–V 09:00–16:00 h</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="hover-lift bg-white p-4 rounded-xl border border-slate-200">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-guinda-soft text-guinda">Jefe de Área</span>
+                <span class="text-[11px] font-mono text-slate-400">Ext. 321</span>
+              </div>
+              <p class="font-display font-bold text-slate-900 text-base mt-2">Torres Pineda Jesús</p>
+              <p class="text-xs text-slate-600 mt-0.5">Responsable del servicio • Autoriza cambios y escalamientos</p>
+              <p class="text-[11px] font-mono text-marino mt-2">tpr1900@alumno.ipn.mx</p>
+            </div>
+
+            <div class="hover-lift bg-white p-4 rounded-xl border border-slate-200">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-marino-soft text-marino">Ing. de Servicio 1</span>
+                <span class="text-[11px] font-mono text-slate-400">Ext. 669</span>
+              </div>
+              <p class="font-display font-bold text-slate-900 text-base mt-2">Gutiérrez Prats Hervey Gabriel</p>
+              <p class="text-xs text-slate-600 mt-0.5">Redes y Telecomunicaciones • Documentador y respaldos</p>
+              <p class="text-[11px] font-mono text-marino mt-2">gutierrezpratsgabriel@gmail.com</p>
+            </div>
+
+            <div class="hover-lift bg-white p-4 rounded-xl border border-slate-200">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-marino-soft text-marino">Ing. de Servicio 2</span>
+                <span class="text-[11px] font-mono text-slate-400">Ext. 123</span>
+              </div>
+              <p class="font-display font-bold text-slate-900 text-base mt-2">Muñoz Sánchez Fernando</p>
+              <p class="text-xs text-slate-600 mt-0.5">Diseñador de topología física • VLANs y direccionamiento</p>
+              <p class="text-[11px] font-mono text-marino mt-2">fms1900@alumno.ipn.mx</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. ÍNDICE DE LOS 19 PUNTOS -->
+      <section id="sec-indice" data-rubric-point="2" class="rubric-section reveal-card bg-white rounded-2xl border border-slate-200 shadow-card p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 mb-6">
+          <div>
+            <span class="text-xs font-mono font-semibold uppercase tracking-wider text-guinda">Punto 2 • Navegación Estructurada</span>
+            <h2 class="font-display font-bold text-xl sm:text-2xl text-marino-dark mt-0.5">
+              Índice Completo de los 19 Puntos de la Rúbrica
+            </h2>
+          </div>
+          <span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            19 / 19 Requisitos Integrados
+          </span>
+        </div>
+
+        <div id="fullRubricIndexGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5"></div>
+      </section>
+
+      <!-- 3. INTRODUCCIÓN (MÍNIMO UNA CUARTILLA) -->
+      <section id="sec-introduccion" data-rubric-point="3" class="rubric-section reveal-card bg-white rounded-2xl border border-slate-200 shadow-card p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200 mb-6">
+          <div>
+            <span class="text-xs font-mono font-semibold uppercase tracking-wider text-guinda">Punto 3 • Marco Contextual (≥ 1 Cuartilla)</span>
+            <h2 class="font-display font-bold text-xl sm:text-2xl text-marino-dark mt-0.5">
+              Introducción
+            </h2>
+          </div>
+          <span class="text-xs font-mono text-slate-500">ESCOM • Departamento de Cómputo</span>
+        </div>
+
+        <div class="space-y-4 text-sm sm:text-[15px] text-slate-700 leading-relaxed text-justify">
+          <p>
+            La infraestructura de red física representa el sistema nervioso de cualquier institución educativa y tecnológica moderna. En el Instituto Politécnico Nacional (IPN), y específicamente dentro de la Escuela Superior de Cómputo (ESCOM), el Departamento de Cómputo sostiene operaciones críticas que abarcan laboratorios académicos, áreas administrativas, servicios de comunicación institucional, acceso a plataformas digitales y soporte técnico cotidiano. Cuando la red física opera con deficiencias estructurales, el impacto no se limita a un problema técnico aislado: afecta la productividad de alumnos, docentes y personal administrativo, retrasa la atención de incidentes y compromete la seguridad y continuidad de los servicios.
+          </p>
+          <p>
+            El diagnóstico operativo del servicio de red en ESCOM evidencia un escenario de degradación acumulada tras años sin un estándar formal y continuo de mantenimiento. En los cuartos de telecomunicaciones y gabinetes actuales se presentan problemas de saturación y sobrepoblación de cables, ausencia de etiquetado confiable de origen a destino y patch cords difíciles de rastrear. Como consecuencia directa, cuando ocurre una falla física o lógica, el personal técnico debe invertir tiempo valioso en identificar conexiones manualmente antes de aplicar la solución, elevando el Tiempo Medio de Reparación (MTTR) y prolongando los periodos de inactividad.
+          </p>
+          <p>
+            A esta problemática física se suma la obsolescencia del medio de transmisión existente —basado en categorías iguales o inferiores a Cat 5e— y las limitaciones eléctricas y térmicas de los gabinetes actuales. El despliegue de tecnologías contemporáneas como Puntos de Acceso (AP) inalámbricos de alta densidad y sistemas de videovigilancia exige mayor ancho de banda, alimentación PoE, respaldo energético confiable mediante UPS y disipación térmica adecuada. Sin una renovación planificada, el crecimiento de la demanda institucional genera cuellos de botella, intermitencias, riesgos de sobrecalentamiento y una exposición mayor a incidentes de seguridad o falta de aislamiento entre segmentos de red.
+          </p>
+          <p>
+            Para resolver estas limitaciones de manera ordenada, auditable y sostenible, el presente proyecto final desarrolla el servicio <strong>Infraestructura física de red (ID 202663-1)</strong>, planeado para ejecutarse del <strong>24 de agosto al 5 de diciembre de 2026</strong>. La propuesta reemplaza la infraestructura deficiente por una topología física en estrella extendida con capas de núcleo, distribución y acceso, cableado estructurado Cat6/Cat6A y fibra óptica certificados, cuartos de telecomunicaciones organizados con energía regulada y UPS, switches PoE, router/firewall perimetral, red Wi-Fi segmentada en VLANs y enlaces con redundancia cuando se justifique.
+          </p>
+          <p>
+            Finalmente, este trabajo integra los principales marcos de referencia de <strong>Gobierno y Gestión de TI</strong>: utiliza <strong>COBIT</strong> y el Balanced Scorecard para alinear metas corporativas, metas de IT, cascada de metas y mapa estratégico; emplea <strong>ITIL</strong> mediante la Cédula de Servicio, Acuerdos de Nivel de Servicio (SLA) y Acuerdos de Nivel Operativo (OLA); aplica <strong>ISO/IEC 27001 / ISO 27000</strong> para el inventario de activos y la matriz de riesgos (CID e Infraestructuras Críticas); e incorpora <strong>ISO 22301</strong> a través de los Análisis de Impacto al Negocio (BIA tácticos y operacional) y el Plan de Continuidad. De este modo, se asegura una infraestructura confiable, transparente y alineada a los objetivos de ESCOM.
+          </p>
+        </div>
+      </section>
+
+      <!-- 4. OBJETIVO DEL SERVICIO DE IT -->
+      <section id="sec-objetivo" data-rubric-point="4" class="rubric-section reveal-card bg-white rounded-2xl border border-slate-200 shadow-card p-6 sm:p-8">
+        <div class="pb-4 border-b border-slate-200 mb-6">
+          <span class="text-xs font-mono font-semibold uppercase tracking-wider text-guinda">Punto 4 • Propósito del Servicio</span>
+          <h2 class="font-display font-bold text-xl sm:text-2xl text-marino-dark mt-0.5">
+            Objetivo del Servicio de IT (ID 202663-1)
+          </h2>
+        </div>
+
+        <div class="bg-gradient-to-r from-marino-soft to-white border-l-4 border-marino rounded-r-xl p-5 mb-6">
+          <p class="text-xs font-mono font-bold uppercase tracking-wider text-marino mb-1.5">Objetivo Principal</p>
+          <p class="text-sm sm:text-base text-slate-800 font-medium leading-relaxed">
+            Diseñar e implementar la infraestructura de red física (cableado estructurado, puntos de acceso, equipos de conmutación y enlaces) que dé el servicio de Internet, ofreciendo conectividad estable, segura y escalable, con la cobertura y el ancho de banda que necesitan los usuarios, y reduciendo las fallas y los tiempos de inactividad.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="hover-lift p-4 rounded-xl border border-slate-200 bg-slate-50/50">
+            <p class="font-mono text-xs font-bold text-guinda">EJE 01 • DISPONIBILIDAD</p>
+            <h3 class="font-display font-bold text-sm text-slate-900 mt-1">Operación Continua y Respaldada</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+              Sostener una disponibilidad mensual de red del <strong>99%</strong> (~7 h de margen en 720 h) mediante UPS, enlaces con redundancia cuando se justifique y mantenimientos programados.
+            </p>
+          </div>
+          <div class="hover-lift p-4 rounded-xl border border-slate-200 bg-slate-50/50">
+            <p class="font-mono text-xs font-bold text-marino">EJE 02 • SEGURIDAD Y SEGMENTACIÓN</p>
+            <h3 class="font-display font-bold text-sm text-slate-900 mt-1">Aislamiento por VLAN y Control</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+              Separar el tráfico de <em>VLAN Usuarios</em>, <em>VLAN Administración</em> y <em>VLAN Invitados</em> con firewall perimetral, WPA3-Enterprise (802.1X) y acceso físico controlado.
+            </p>
+          </div>
+          <div class="hover-lift p-4 rounded-xl border border-slate-200 bg-slate-50/50">
+            <p class="font-mono text-xs font-bold text-guinda">EJE 03 • ESCALABILIDAD Y MANTENIBILIDAD</p>
+            <h3 class="font-display font-bold text-sm text-slate-900 mt-1">Red Ordenada y Documentada</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+              Garantizar etiquetado, certificación de puntos, diagramas actualizados en ≤10 días hábiles y puertos libres para crecer sin rehacer la instalación.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. DESCRIPCIÓN DEL SERVICIO -->
+      <section id="sec-descripcion" data-rubric-point="5" class="rubric-section reveal-card bg-white rounded-2xl border border-slate-200 shadow-card p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200 mb-6">
+          <div>
+            <span class="text-xs font-mono font-semibold uppercase tracking-wider text-guinda">Punto 5 • Alcance Técnico y Topología</span>
+            <h2 class="font-display font-bold text-xl sm:text-2xl text-marino-dark mt-0.5">
+              Descripción del Servicio: 7 Componentes, Arquitectura y Beneficios
+            </h2>
+          </div>
+          <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">Reemplaza Cat 5e sin etiquetar</span>
+        </div>
+
+        <p class="text-sm text-slate-700 leading-relaxed mb-6">
+          Servicio de diseño e implementación de la infraestructura física de red de la institución, que reemplaza el cableado y los gabinetes actuales (Cat 5e o inferior, sin etiquetado ni estándar de mantenimiento) por una solución ordenada, documentada y escalable, entregando <strong>siete componentes integrados</strong>.
+        </p>
+
+        <!-- 7 Componentes -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 mb-8">
+          <div class="hover-lift p-4 rounded-xl border border-slate-200 bg-white">
+            <span class="text-[11px] font-mono font-bold text-guinda">COMPONENTE 01</span>
+            <h3 class="font-display font-bold text-sm text-slate-900 mt-0.5">Cableado Estructurado</h3>
+            <p class="text-xs text-slate-600 mt-1">Cobre Cat6/Cat6A y fibra óptica entre pisos o edificios, con canalización, patch panels, etiquetado y certificación de cada punto.</p>
+          </div>
+          <div class="hover-lift p-4 rounded-xl border border-slate-200 bg-white">
+            <span class="text-[11px] font-mono font-bold text-marino">COMPONENTE 02</span>
+            <h3 class="font-display font-bold text-sm text-slate-900 mt-0.5">Cuarto de Telecomunicaciones / Rack</h3>
+            <p class="text-xs text-slate-600 mt-1">Gabinetes organizados, energía regulada, sistemas UPS y control de acceso físico.</p>
+          </div>
+          <div class="hover-lift p-4 rounded-xl border border-slate-200 bg-white">
+            <span class="text-[11px] font-mono font-bold text-guinda">COMPONENTE 03</span>
+            <h3 class="font-display font-bold text-sm text-slate-900 mt-0.5">Equipos de Conmutación</h3>
+            <p class="text-xs text-slate-600 mt-1">Switches de acceso y distribución administrables, con PoE donde se requiera para APs y videovigilancia.</p>
+          </div>
+          <div class="hover-lift p-4 rounded-xl border border-slate-200 bg-white">
+            <span class="text-[11px] font-mono font-bold text-marino">COMPONENTE 04</span>
+            <h3 class="font-display font-bold text-sm text-slate-900 mt-0.5">Router / Firewall Perimetral</h3>
+            <p class="text-xs text-slate-600 mt-1">Salida a Internet, NAT, filtrado de tráfico y enrutamiento entre VLANs.</p>
+          </div>
+          <div class="hover-lift p-4 rounded-xl border border-slate-200 bg-white">
+            <span class="text-[11px] font-mono font-bold text-guinda">COMPONENTE 05</span>
+            <h3 class="font-display font-bold text-sm text-slate-900 mt-0.5">Red Inalámbrica (Wi-Fi Alta Densidad)</h3>
+            <p class="text-xs text-slate-600 mt-1">Puntos de acceso (AP) Wi-Fi de alta densidad, soportando hasta <strong>25 usuarios a la vez por AP</strong>.</p>
+          </div>
+          <div class="hover-lift p-4 rounded-xl border border-slate-200 bg-white">
+            <span class="text-[11px] font-mono font-bold text-marino">COMPONENTE 06</span>
+            <h3 class="font-display font-bold text-sm text-slate-900 mt-0.5">Enlace con Proveedor de Internet (ISP)</h3>
+            <p class="text-xs text-slate-600 mt-1">Conexión principal a Internet y enlace de redundancia cuando se justifique.</p>
+          </div>
+          <div class="hover-lift p-4 rounded-xl border border-slate-200 bg-white md:col-span-2 lg:col-span-3">
+            <span class="text-[11px] font-mono font-bold text-guinda">COMPONENTE 07</span>
+            <h3 class="font-display font-bold text-sm text-slate-900 mt-0.5">Configuración Básica de Red</h3>
+            <p class="text-xs text-slate-600 mt-1">Segmentación en VLAN (Usuarios, Administración e Invitados), direccionamiento IP y respaldo de configuraciones, más pruebas de aceptación, documentación técnica y capacitación al personal de TI.</p>
+          </div>
+        </div>
+
+        <!-- Explorador interactivo de Arquitectura por Capas y VLANs -->
+        <div class="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 mb-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <span class="text-[11px] font-mono uppercase tracking-wider text-rose-300">Topología Interactiva • Estrella Extendida</span>
+              <h3 class="font-display font-bold text-base sm:text-lg">Explora las Capas de Red y Segmentos VLAN</h3>
+            </div>
+            <div class="no-print flex flex-wrap gap-1.5">
+              <button type="button" data-layer="all" class="layer-tab px-3 py-1 rounded-lg text-xs font-semibold bg-white text-marino-dark transition cursor-pointer">Todas</button>
+              <button type="button" data-layer="perimetro" class="layer-tab px-3 py-1 rounded-lg text-xs font-semibold bg-white/10 text-slate-200 hover:bg-white/20 transition cursor-pointer">Perímetro</button>
+              <button type="button" data-layer="nucleo" class="layer-tab px-3 py-1 rounded-lg text-xs font-semibold bg-white/10 text-slate-200 hover:bg-white/20 transition cursor-pointer">Núcleo</button>
+              <button type="button" data-layer="distribucion" class="layer-tab px-3 py-1 rounded-lg text-xs font-semibold bg-white/10 text-slate-200 hover:bg-white/20 transition cursor-pointer">Distribución</button>
+              <button type="button" data-layer="acceso" class="layer-tab px-3 py-1 rounded-lg text-xs font-semibold bg-white/10 text-slate-200 hover:bg-white/20 transition cursor-pointer">Acceso & VLANs</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 text-xs">
+            <div data-layer-card="perimetro" class="layer-card p-4 rounded-xl bg-white/10 border border-rose-400/30 transition">
+              <span class="font-mono text-[11px] text-rose-300 font-semibold">PERÍMETRO</span>
+              <h4 class="font-display font-bold text-sm text-white mt-1">ISP + Router / Firewall</h4>
+              <p class="text-slate-300 mt-1.5 leading-relaxed">Enlace principal (+ redundancia si se justifica), NAT, filtrado y enrutamiento inter-VLAN con regla de denegar todo lo no permitido.</p>
+            </div>
+            <div data-layer-card="nucleo" class="layer-card p-4 rounded-xl bg-white/10 border border-sky-400/30 transition">
+              <span class="font-mono text-[11px] text-sky-300 font-semibold">CAPA DE NÚCLEO</span>
+              <h4 class="font-display font-bold text-sm text-white mt-1">Cuarto de Telecomunicaciones</h4>
+              <p class="text-slate-300 mt-1.5 leading-relaxed">Switch de núcleo administrable, rack/gabinete con patch panels etiquetados, energía regulada y UPS (≥15 min).</p>
+            </div>
+            <div data-layer-card="distribucion" class="layer-card p-4 rounded-xl bg-white/10 border border-amber-400/30 transition">
+              <span class="font-mono text-[11px] text-amber-300 font-semibold">CAPA DE DISTRIBUCIÓN</span>
+              <h4 class="font-display font-bold text-sm text-white mt-1">Switches por Piso / Edificio</h4>
+              <p class="text-slate-300 mt-1.5 leading-relaxed">Enlazados por fibra óptica troncal (10 Gbps entre switches) y fibra/cobre Cat6A hacia la capa de acceso.</p>
+            </div>
+            <div data-layer-card="acceso" class="layer-card p-4 rounded-xl bg-white/10 border border-emerald-400/30 transition">
+              <span class="font-mono text-[11px] text-emerald-300 font-semibold">CAPA DE ACCESO & VLANs</span>
+              <h4 class="font-display font-bold text-sm text-white mt-1">Switches PoE, APs y VLANs</h4>
+              <p class="text-slate-300 mt-1.5 leading-relaxed">Cableado Cat6/Cat6A, APs PoE (≤25 usuarios/AP) y separación lógica: <strong>VLAN Usuarios</strong>, <strong>VLAN Administración</strong> y <strong>VLAN Invitados</strong> (aislada).</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Usuarios, Beneficios y Demanda -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm">
+          <div class="p-4 rounded-xl bg-marino-soft/70 border border-marino-border">
+            <h3 class="font-display font-bold text-marino-dark text-sm mb-2">Usuarios a Quienes se Brinda</h3>
+            <ul class="space-y-1.5 text-slate-700 text-xs">
+              <li>• <strong>Personal y usuarios:</strong> Videollamadas, nube y sistemas internos diarios.</li>
+              <li>• <strong>Personal de TI:</strong> Opera, diagnostica y mantiene con documentación al día.</li>
+              <li>• <strong>Visitantes:</strong> Wi-Fi de invitados segmentado y aislado de la red interna.</li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-xl bg-guinda-soft/70 border border-guinda-border">
+            <h3 class="font-display font-bold text-guinda-dark text-sm mb-2">Beneficios del Servicio</h3>
+            <ul class="space-y-1.5 text-slate-700 text-xs">
+              <li>• Conexión más rápida y estable sin cortes en archivos pesados.</li>
+              <li>• Menor MTTR gracias a cables ordenados y etiquetados.</li>
+              <li>• Mayor seguridad por VLANs, mejor cobertura Wi-Fi y escalabilidad.</li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <h3 class="font-display font-bold text-slate-900 text-sm mb-2">Demanda del Servicio</h3>
+            <p class="text-xs text-slate-700 leading-relaxed">
+              Originada por la degradación crítica de la red actual y por los nuevos requerimientos de energía y capacidad (Access Points de alta densidad y videovigilancia). Usuarios, puntos y ancho de banda se precisan en el levantamiento del sitio.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6, 7, 8. MISIÓN, VISIÓN Y VALORES (PUNTOS 6, 7 Y 8) -->
+      <section id="sec-mision" data-rubric-point="6" class="rubric-section reveal-card bg-white rounded-2xl border border-slate-200 shadow-card p-6 sm:p-8">
+        <div id="sec-vision" data-rubric-point="7" class="sr-only">Visión</div>
+        <div id="sec-valores" data-rubric-point="8" class="sr-only">Valores</div>
+
+        <div class="pb-4 border-b border-slate-200 mb-6">
+          <span class="text-xs font-mono font-semibold uppercase tracking-wider text-guinda">Puntos 6, 7 y 8 • Identidad Organizacional</span>
+          <h2 class="font-display font-bold text-xl sm:text-2xl text-marino-dark mt-0.5">
+            Misión, Visión y Valores
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+          <div class="hover-lift p-5 rounded-xl border border-slate-200 bg-slate-50/50">
+            <span class="text-[11px] font-mono font-bold uppercase text-guinda">Punto 6 • Misión</span>
+            <h3 class="font-display font-bold text-base text-slate-900 mt-1 mb-2">Propósito del Servicio y Área</h3>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+              Diseñar, administrar y mantener una infraestructura de red física ordenada, segura y de alta disponibilidad para el Departamento de Cómputo de ESCOM-IPN, brindando conectividad confiable y escalable que respalde la operación institucional y la calidad del servicio a los usuarios.
+            </p>
+          </div>
+
+          <div class="hover-lift p-5 rounded-xl border border-slate-200 bg-slate-50/50">
+            <span class="text-[11px] font-mono font-bold uppercase text-marino">Punto 7 • Visión</span>
+            <h3 class="font-display font-bold text-base text-slate-900 mt-1 mb-2">Horizonte Institucional</h3>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+              Consolidar un modelo de infraestructura de red y gobierno de TI referente por su estabilidad operativa, prevención proactiva de riesgos, estandarización técnica y capacidad de crecimiento ante las demandas académicas y tecnológicas del futuro.
+            </p>
+          </div>
+        </div>
+
+        <span class="text-[11px] font-mono font-bold uppercase text-guinda block mb-2">Punto 8 • Valores</span>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="p-4 rounded-xl border border-slate-200 bg-white">
+            <h4 class="font-display font-bold text-sm text-marino-dark">Integridad y Ética</h4>
+            <p class="text-xs text-slate-600 mt-1">Respeto a la confidencialidad de la información y transparencia en la gestión de recursos y reportes.</p>
+          </div>
+          <div class="p-4 rounded-xl border border-slate-200 bg-white">
+            <h4 class="font-display font-bold text-sm text-guinda">Responsabilidad</h4>
+            <p class="text-xs text-slate-600 mt-1">Cumplimiento de acuerdos (SLA/OLA), roles RACI, ventanas de mantenimiento y resguardo de activos.</p>
+          </div>
+          <div class="p-4 rounded-xl border border-slate-200 bg-white">
+            <h4 class="font-display font-bold text-sm text-marino-dark">Calidad y Servicio</h4>
+            <p class="text-xs text-slate-600 mt-1">Enfoque constante en el beneficio del usuario final, tiempos de respuesta claros y red sin cuellos de botella.</p>
+          </div>
+          <div class="p-4 rounded-xl border border-slate-200 bg-white">
+            <h4 class="font-display font-bold text-sm text-guinda">Mejora Continua</h4>
+            <p class="text-xs text-slate-600 mt-1">Medición de métricas, documentación al día, auditorías de riesgos y evolución tecnológica sostenida.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. METAS CORPORATIVAS (COBIT) -->
+      <section id="sec-metas-corp" data-rubric-point="9" class="rubric-section reveal-card bg-white rounded-2xl border border-slate-200 shadow-card p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200 mb-6">
+          <div>
+            <span class="text-xs font-mono font-semibold uppercase tracking-wider text-guinda">Punto 9 • Marco COBIT (Balanced Scorecard)</span>
+            <h2 class="font-display font-bold text-xl sm:text-2xl text-marino-dark mt-0.5">
+              Metas Corporativas (1 Meta por Dimensión del BSC)
+            </h2>
+          </div>
+          <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-marino-soft text-marino font-semibold">4 Dimensiones</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="hover-lift p-5 rounded-xl border border-slate-200 bg-slate-50/50">
+            <span class="text-[11px] font-mono font-bold uppercase text-guinda">Dimensión Financiera</span>
+            <p class="font-display font-bold text-sm sm:text-base text-slate-900 mt-1">
+              Aumentar la rentabilidad (margen neto) 5% en 2027 mediante contratos recurrentes.
+            </p>
+            <p class="text-xs text-slate-600 mt-1.5">Impulsada por servicios continuos de soporte, administración y mantenimiento de infraestructura sin sobrecostos por licencias anuales.</p>
+          </div>
+
+          <div class="hover-lift p-5 rounded-xl border border-slate-200 bg-slate-50/50">
+            <span class="text-[11px] font-mono font-bold uppercase text-marino">Dimensión Cliente / Usuario</span>
+            <p class="font-display font-bold text-sm sm:text-base text-slate-900 mt-1">
+              CSAT ≥ 90% y renovación de contratos ≥ 85%.
+            </p>
+            <p class="text-xs text-slate-600 mt-1.5">Sostenida por alta disponibilidad, tiempos de atención definidos y una red confiable para usuarios y clientes.</p>
+          </div>
+
+          <div class="hover-lift p-5 rounded-xl border border-slate-200 bg-slate-50/50">
+            <span class="text-[11px] font-mono font-bold uppercase text-guinda">Dimensión Interno / Proceso</span>
+            <p class="font-display font-bold text-sm sm:text-base text-slate-900 mt-1">
+              95% de proyectos entregados a tiempo, −20% de defectos/retrabajo.
+            </p>
+            <p class="text-xs text-slate-600 mt-1.5">Lograda mediante planeación por etapas, certificación de cableado, ventanas autorizadas y pruebas de aceptación.</p>
+          </div>
+
+          <div class="hover-lift p-5 rounded-xl border border-slate-200 bg-slate-50/50">
+            <span class="text-[11px] font-mono font-bold uppercase text-marino">Dimensión Aprendizaje y Crecimiento</span>
+            <p class="font-display font-bold text-sm sm:text-base text-slate-900 mt-1">
+              Rotación voluntaria ≤ 12% anual, con planes de carrera y beneficios.
+            </p>
+            <p class="text-xs text-slate-600 mt-1.5">Fortalece la retención del talento técnico, la capacitación continua y la preservación del conocimiento operativo.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10. METAS DE IT (COBIT) -->
+      <section id="sec-metas-it" data-rubric-point="10" class="rubric-section reveal-card bg-white rounded-2xl border border-slate-200 shadow-card p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200 mb-6">
+          <div>
+            <span class="text-xs font-mono font-semibold uppercase tracking-wider text-guinda">Punto 10 • Marco COBIT (Balanced Scorecard)</span>
+            <h2 class="font-display font-bold text-xl sm:text-2xl text-marino-dark mt-0.5">
+              Metas de IT (1 Meta por Dimensión del BSC)
+            </h2>
+          </div>
+          <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-guinda-soft text-guinda font-semibold">Alineadas a ID 202663-1</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="hover-lift p-5 rounded-xl border border-slate-200 bg-white">
+            <span class="text-[11px] font-mono font-bold uppercase text-guinda">Dimensión Financiera (IT)</span>
+            <p class="font-display font-bold text-sm sm:text-base text-slate-900 mt-1">
+              Optimizar el costo total de propiedad (TCO) de la infraestructura de red eliminando licencias anuales recurrentes y reduciendo gastos por fallas reactivas.
+            </p>
+            <p class="text-xs text-slate-600 mt-1.5">Uso de hardware empresarial sin licenciamiento anual obligatorio y mantenimiento preventivo programado.</p>
+          </div>
+
+          <div class="hover-lift p-5 rounded-xl border border-slate-200 bg-white">
+            <span class="text-[11px] font-mono font-bold uppercase text-marino">Dimensión Cliente / Usuario (IT)</span>
+            <p class="font-display font-bold text-sm sm:text-base text-slate-900 mt-1">
+              Mantener una disponibilidad mensual de red ≥ 99%, ≥ 85% de reportes resueltos a tiempo y cobertura Wi-Fi estable (hasta 25 usuarios/AP).
+            </p>
+            <p class="text-xs text-slate-600 mt-1.5">Cumplimiento de prioridades del SLA (atención crítica en 1 h y solución en 8 h hábiles).</p>
+          </div>
+
+          <div class="hover-lift p-5 rounded-xl border border-slate-200 bg-white">
+            <span class="text-[11px] font-mono font-bold uppercase text-guinda">Dimensión Interno / Proceso (IT)</span>
+            <p class="font-display font-bold text-sm sm:text-base text-slate-900 mt-1">
+              Asegurar la segmentación por VLAN, autenticación MFA/WPA3-Enterprise, respaldos tras cada cambio y tiempos de recuperación RTO de 2 h (seguridad) y 8 h hábiles (soporte).
+            </p>
+            <p class="text-xs text-slate-600 mt-1.5">Controles de seguridad, respaldo de configuraciones y continuidad operativa verificables.</p>
+          </div>
+
+          <div class="hover-lift p-5 rounded-xl border border-slate-200 bg-white">
+            <span class="text-[11px] font-mono font-bold uppercase text-marino">Dimensión Aprendizaje y Crecimiento (IT)</span>
+            <p class="font-display font-bold text-sm sm:text-base text-slate-900 mt-1">
+              Mantener el 100% del cableado etiquetado y certificado, inventario de activos actualizado en ≤ 10 días hábiles tras cada cambio y equipo técnico capacitado.
+            </p>
+            <p class="text-xs text-slate-600 mt-1.5">Reducción del MTTR y transferencia efectiva de conocimiento operativo y documental.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 11. CASCADA DE METAS (COBIT) -->
+      <section id="sec-cascada" data-rubric-point="11" class="rubric-section reveal-card bg-white rounded-2xl border border-slate-200 shadow-card p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200 mb-6">
+          <div>
+            <span class="text-xs font-mono font-semibold uppercase tracking-wider text-guinda">Punto 11 • Mapeo de Metas COBIT</span>
+            <h2 class="font-display font-bold text-xl sm:text-2xl text-marino-dark mt-0.5">
+              Cascada de Metas: Relaciones Primarias (P) y Secundarias (S)
+            </h2>
+          </div>
+          <div class="flex items-center gap-2 text-xs">
+            <span class="px-2.5 py-1 rounded-full font-bold bg-guinda text-white">P = Primaria</span>
+            <span class="px-2.5 py-1 rounded-full font-bold bg-marino-soft text-marino border border-marino-border">S = Secundaria</span>
+          </div>
+        </div>
+
+        <p class="text-xs sm:text-sm text-slate-600 mb-5">
+          Mapeo de las metas de las 4 dimensiones hacia <strong>Obtención de Beneficios</strong>, <strong>Optimización de Recursos</strong> y <strong>Optimización de Riesgos</strong>, tanto para metas corporativas como de IT.
+        </p>
+
+        <div class="overflow-x-auto mb-6">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-marino-dark text-white">
+                <th class="p-3 rounded-tl-xl">Nivel / Dimensión y Meta</th>
+                <th class="p-3 text-center">Obtención de Beneficios</th>
+                <th class="p-3 text-center">Optimización de Recursos</th>
+                <th class="p-3 text-center rounded-tr-xl">Optimización de Riesgos</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr class="hover:bg-slate-50">
+                <td class="p-3">
+                  <span class="text-[11px] font-mono font-bold text-guinda block">CORPORATIVA • FINANCIERO</span>
+                  <span class="font-medium text-slate-900">Aumentar rentabilidad (margen neto) 5% en 2027 mediante contratos recurrentes.</span>
+                </td>
+                <td class="p-3 text-center"><span class="inline-flex w-7 h-7 items-center justify-center rounded-full font-mono font-bold bg-guinda text-white">P</span></td>
+                <td class="p-3 text-center"><span class="inline-flex w-7 h-7 items-center justify-center rounded-full font-mono font-bold bg-marino-soft text-marino">S</span></td>
+                <td class="p-3 text-center text-slate-400">—</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="p-3">
+                  <span class="text-[11px] font-mono font-bold text-marino block">CORPORATIVA • CLIENTE</span>
+                  <span class="font-medium text-slate-900">CSAT ≥ 90% y renovación de contratos ≥ 85%.</span>
+                </td>
+                <td class="p-3 text-center text-slate-400">—</td>
+                <td class="p-3 text-center"><span class="inline-flex w-7 h-7 items-center justify-center rounded-full font-mono font-bold bg-marino-soft text-marino">S</span></td>
+                <td class="p-3 text-center text-slate-400">—</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="p-3">
+                  <span class="text-[11px] font-mono font-bold text-guinda block">CORPORATIVA • INTERNO / PROCESO</span>
+                  <span class="font-medium text-slate-900">95% de proyectos entregados a tiempo, −20% de defectos/retrabajo.</span>
+                </td>
+                <td class="p-3 text-center text-slate-400">—</td>
+                <td class="p-3 text-center"><span class="inline-flex w-7 h-7 items-center justify-center rounded-full font-mono font-bold bg-guinda text-white">P</span></td>
+                <td class="p-3 text-center"><span class="inline-flex w-7 h-7 items-center justify-center rounded-full font-mono font-bold bg-marino-soft text-marino">S</span></td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="p-3">
+                  <span class="text-[11px] font-mono font-bold text-marino block">CORPORATIVA • APRENDIZAJE Y CRECIMIENTO</span>
+                  <span class="font-medium text-slate-900">Rotación voluntaria ≤ 12% anual, con planes de carrera y beneficios.</span>
+                </td>
+                <td class="p-3 text-center text-slate-400">—</td>
+                <td class="p-3 text-center text-slate-400">—</td>
+                <td class="p-3 text-center"><span class="inline-flex w-7 h-7 items-center justify-center rounded-full font-mono font-bold bg-marino-soft text-marino">S</span></td>
+              </tr>
+              <tr class="bg-slate-50/80 hover:bg-slate-100/70">
+                <td class="p-3">
+                  <span class="text-[11px] font-mono font-bold text-guinda block">META DE IT • FINANCIERA & CLIENTE</span>
+                  <span class="font-medium text-slate-900">TCO optimizado sin licencias anuales y disponibilidad ≥ 99% con SLA ≥ 85% a tiempo.</span>
+                </td>
+                <td class="p-3 text-center"><span class="inline-flex w-7 h-7 items-center justify-center rounded-full font-mono font-bold bg-guinda text-white">P</span></td>
+                <td class="p-3 text-center"><span class="inline-flex w-7 h-7 items-center justify-center rounded-full font-mono font-bold bg-guinda text-white">P</span></td>
+                <td class="p-3 text-center"><span class="inline-flex w-7 h-7 items-center justify-center rounded-full font-mono font-bold bg-marino-soft text-marino">S</span></td>
+              </tr>
+              <tr class="bg-slate-50/80 hover:bg-slate-100/70">
+                <td class="p-3">
+                  <span class="text-[11px] font-mono font-bold text-marino block">META DE IT • PROCESOS & APRENDIZAJE</span>
+                  <span class="font-medium text-slate-900">VLANs/MFA/respaldos, RTO 2h/8h, etiquetado e inventario en ≤10 días hábiles.</span>
+                </td>
+                <td class="p-3 text-center"><span class="inline-flex w-7 h-7 items-center justify-center rounded-full font-mono font-bold bg-marino-soft text-marino">S</span></td>
+                <td class="p-3 text-center"><span class="inline-flex w-7 h-7 items-center justify-center rounded-full font-mono font-bold bg-marino-soft text-marino">S</span></td>
+                <td class="p-3 text-center"><span class="inline-flex w-7 h-7 items-center justify-center rounded-full font-mono font-bold bg-guinda text-white">P</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-1.5">
+          <p><strong>Financiero → Beneficios (P) y Recursos (S):</strong> Aumentar el margen neto mediante contratos recurrentes impacta directamente la obtención de beneficios y depende de administrar bien los recursos.</p>
+          <p><strong>Cliente → Recursos (S):</strong> La satisfacción (CSAT ≥ 90%) y renovación (≥ 85%) habilitan el uso eficiente de recursos al reducir retrabajo y costos de captación.</p>
+          <p><strong>Interno/Proceso → Recursos (P) y Riesgos (S):</strong> Entregar 95% a tiempo con −20% de defectos optimiza recursos (tiempo y presupuesto) y disminuye riesgos operativos y penalizaciones.</p>
+          <p><strong>Aprendizaje y Crecimiento → Riesgos (S):</strong> Mantener rotación ≤ 12% reduce el riesgo de pérdida de conocimiento crítico y continuidad del servicio.</p>
+        </div>
+      </section>
+
+      <!-- 12. MAPA ESTRATÉGICO (COBIT / BSC) -->
+      <section id="sec-mapa" data-rubric-point="12" class="rubric-section reveal-card bg-white rounded-2xl border border-slate-200 shadow-card p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200 mb-6">
+          <div>
+            <span class="text-xs font-mono font-semibold uppercase tracking-wider text-guinda">Punto 12 • Balanced Scorecard</span>
+            <h2 class="font-display font-bold text-xl sm:text-2xl text-marino-dark mt-0.5">
+              Mapa Estratégico (Metas Corporativas + Metas de IT Completas)
+            </h2>
+          </div>
+          <span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            Metas de IT Incluidas
+          </span>
+        </div>
+
+        <div class="space-y-3.5">
+          <!-- Financiera -->
+          <div class="rounded-xl border border-slate-200 overflow-hidden">
+            <div class="bg-marino-dark text-white px-4 py-2 text-xs font-mono font-bold uppercase flex items-center justify-between">
+              <span>1. Perspectiva Financiera</span>
+              <span class="text-rose-200">Beneficio y TCO</span>
+            </div>
+            <div class="p-4 grid grid-cols-1 md:grid-cols-2 gap-3 bg-white text-xs sm:text-sm">
+              <div class="p-3.5 rounded-lg bg-guinda-soft border border-guinda-border">
+                <span class="text-[11px] font-mono font-bold text-guinda">META CORPORATIVA</span>
+                <p class="font-semibold text-slate-900 mt-0.5">Aumentar la rentabilidad (margen neto) 5% en 2027 mediante contratos recurrentes.</p>
+              </div>
+              <div class="p-3.5 rounded-lg bg-marino-soft border border-marino-border">
+                <span class="text-[11px] font-mono font-bold text-marino">META DE IT</span>
+                <p class="font-semibold text-slate-900 mt-0.5">Reducir TCO evitando licencias anuales en hardware y disminuyendo fallas reactivas.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cliente -->
+          <div class="rounded-xl border border-slate-200 overflow-hidden">
+            <div class="bg-marino text-white px-4 py-2 text-xs font-mono font-bold uppercase flex items-center justify-between">
+              <span>2. Perspectiva Cliente / Usuario</span>
+              <span class="text-sky-200">Calidad y Disponibilidad</span>
+            </div>
+            <div class="p-4 grid grid-cols-1 md:grid-cols-2 gap-3 bg-white text-xs sm:text-sm">
+              <div class="p-3.5 rounded-lg bg-guinda-soft border border-guinda-border">
+                <span class="text-[11px] font-mono font-bold text-guinda">META CORPORATIVA</span>
+                <p class="font-semibold text-slate-900 mt-0.5">CSAT ≥ 90% y renovación de contratos ≥ 85%.</p>
+              </div>
+              <div class="p-3.5 rounded-lg bg-marino-soft border border-marino-border">
+                <span class="text-[11px] font-mono font-bold text-marino">META DE IT</span>
+                <p class="font-semibold text-slate-900 mt-0.5">Disponibilidad de red ≥ 99% mensual, ≥ 85% de reportes a tiempo y Wi-Fi estable (≤25 u/AP).</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Procesos Internos -->
+          <div class="rounded-xl border border-slate-200 overflow-hidden">
+            <div class="bg-guinda text-white px-4 py-2 text-xs font-mono font-bold uppercase flex items-center justify-between">
+              <span>3. Perspectiva Procesos Internos</span>
+              <span class="text-rose-100">Seguridad, SLA/OLA y Continuidad</span>
+            </div>
+            <div class="p-4 grid grid-cols-1 md:grid-cols-2 gap-3 bg-white text-xs sm:text-sm">
+              <div class="p-3.5 rounded-lg bg-guinda-soft border border-guinda-border">
+                <span class="text-[11px] font-mono font-bold text-guinda">META CORPORATIVA</span>
+                <p class="font-semibold text-slate-900 mt-0.5">95% de proyectos entregados a tiempo, −20% de defectos/retrabajo.</p>
+              </div>
+              <div class="p-3.5 rounded-lg bg-marino-soft border border-marino-border">
+                <span class="text-[11px] font-mono font-bold text-marino">META DE IT</span>
+                <p class="font-semibold text-slate-900 mt-0.5">VLANs aisladas, WPA3-Enterprise/MFA, respaldos tras cada cambio y RTO 2 h / 8 h hábiles.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Aprendizaje y Crecimiento -->
+          <div class="rounded-xl border border-slate-200 overflow-hidden">
+            <div class="bg-slate-800 text-white px-4 py-2 text-xs font-mono font-bold uppercase flex items-center justify-between">
+              <span>4. Perspectiva Aprendizaje y Crecimiento</span>
+              <span class="text-slate-300">Talento y Documentación</span>
+            </div>
+            <div class="p-4 grid grid-cols-1 md:grid-cols-2 gap-3 bg-white text-xs sm:text-sm">
+              <div class="p-3.5 rounded-lg bg-guinda-soft border border-guinda-border">
+                <span class="text-[11px] font-mono font-bold text-guinda">META CORPORATIVA</span>
+                <p class="font-semibold text-slate-900 mt-0.5">Rotación voluntaria ≤ 12% anual, con planes de carrera y beneficios.</p>
+              </div>
+              <div class="p-3.5 rounded-lg bg-marino-soft border border-marino-border">
+                <span class="text-[11px] font-mono font-bold text-marino">META DE IT</span>
+                <p class="font-semibold text-slate-900 mt-0.5">Cableado etiquetado/certificado, inventario de 9 activos actualizado en ≤10 días hábiles y equipo capacitado.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 13. CASO DE NEGOCIO -->
+      <section id="sec-caso-negocio" data-rubric-point="13" class="rubric-section reveal-card bg-white rounded-2xl border border-slate-200 shadow-card p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200 mb-6">
+          <div>
+            <span class="text-xs font-mono font-semibold uppercase tracking-wider text-guinda">Punto 13 • Formato de Caso de Negocio</span>
+            <h2 class="font-display font-bold text-xl sm:text-2xl text-marino-dark mt-0.5">
+              Caso de Negocio — Infraestructura Física de Red (ID 202663-1)
+            </h2>
+          </div>
+          <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-marino-soft text-marino font-semibold">24 Ago — 05 Dic 2026</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 text-xs sm:text-sm text-slate-700 mb-6">
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60">
+            <h3 class="font-display font-bold text-marino-dark text-sm mb-1.5">1–5. Identificación, Antecedentes y Justificación</h3>
+            <p class="leading-relaxed">
+              <strong>Responsable:</strong> Torres Pineda Jesús • <strong>Periodo:</strong> 24 de agosto al 5 de diciembre de 2026.<br>
+              El cableado actual (Cat 5e o inferior) carece de etiquetado, satura los gabinetes y eleva el MTTR al rastrear fallas manualmente. Además, la energía y ventilación no cubren APs de alta densidad ni videovigilancia. El servicio reemplaza esta red por una topología en estrella extendida, segura, certificada y escalable.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60">
+            <h3 class="font-display font-bold text-marino-dark text-sm mb-1.5">10. Estudio de Mercado y Competitividad</h3>
+            <p class="leading-relaxed">
+              Las PyMEs e instituciones educativas requieren redes estables para videollamadas, nube y sistemas internos sin inversiones desproporcionadas. Al emplear equipos empresariales <strong>sin licencias anuales</strong> y segmentación por VLAN, el modelo ofrece un precio final hasta <strong>30% más bajo</strong> que integradores tradicionales con licencias recurrentes.
+            </p>
+          </div>
+        </div>
+
+        <!-- Riesgos clave del caso de negocio -->
+        <h3 class="font-display font-bold text-sm sm:text-base text-marino-dark mb-3">6. Riesgos Clave del Caso de Negocio</h3>
+        <div class="overflow-x-auto mb-6">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-800 text-white">
+                <th class="p-2.5 rounded-tl-lg">Descripción del Riesgo</th>
+                <th class="p-2.5">Impacto</th>
+                <th class="p-2.5 rounded-tr-lg">Probabilidad</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr><td class="p-2.5">Interrupción prolongada de operaciones (downtime excesivo) durante la ventana de migración.</td><td class="p-2.5 font-semibold text-guinda">Alto</td><td class="p-2.5">Media</td></tr>
+              <tr><td class="p-2.5">Daño físico en cables o atenuación por interferencia electromagnética (EMI) con líneas eléctricas.</td><td class="p-2.5 font-semibold text-marino">Medio-Alto</td><td class="p-2.5">Media</td></tr>
+              <tr><td class="p-2.5">Retraso en el cronograma por desabasto o tiempos de importación de switches y APs empresariales.</td><td class="p-2.5 font-semibold text-marino">Medio-Alto</td><td class="p-2.5">Media</td></tr>
+              <tr><td class="p-2.5">Vulneración de red interna o acceso no autorizado por errores en segmentación de VLANs.</td><td class="p-2.5 font-semibold text-guinda">Alto</td><td class="p-2.5">Baja-Media</td></tr>
+              <tr><td class="p-2.5">Degradación de señal Wi-Fi por saturación de espectro RF o barreras arquitectónicas.</td><td class="p-2.5 font-semibold text-marino">Medio</td><td class="p-2.5">Media</td></tr>
+              <tr><td class="p-2.5">Sobrecostos por adecuaciones menores de obra civil para anclar racks o colocar canaletas.</td><td class="p-2.5 font-semibold text-marino">Medio</td><td class="p-2.5">Media</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Planeación alto nivel y personal -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
+          <div class="p-4 rounded-xl border border-slate-200">
+            <h4 class="font-display font-bold text-sm text-marino-dark mb-2">9. Planeación Alto Nivel y Dependencias</h4>
+            <p class="text-slate-700 leading-relaxed mb-2">
+              <strong>Cronograma:</strong> 24 de agosto al 5 de diciembre de 2026 (levantamiento, topología, cableado/certificación, rack/UPS, instalación, configuración VLAN/IP/respaldos, pruebas/capacitación y documentación).
+            </p>
+            <p class="text-slate-700 leading-relaxed">
+              <strong>Dependencias (SÍ):</strong> Requiere concluir la adecuación de oficinas / obra civil (ductos, plafones y paredes listos) antes de cablear, y contar con el nuevo proveedor de Internet (ISP) contratado para encender y probar equipos.
+            </p>
+          </div>
+          <div class="p-4 rounded-xl border border-slate-200">
+            <h4 class="font-display font-bold text-sm text-marino-dark mb-2">9.3 Personal Involucrado</h4>
+            <ul class="space-y-1 text-slate-700">
+              <li>• <strong>Líder de Proyecto de TI (1):</strong> Interna (Planta)</li>
+              <li>• <strong>Ingeniero en Redes y Telecomunicaciones (1):</strong> Interna (Planta)</li>
+              <li>• <strong>Técnico en Instalación de Cableado Estructurado (3):</strong> Externa (Temporal por proyecto)</li>
+              <li>• <strong>Especialista en Configuración de Equipos — Wi-Fi/Switches (1):</strong> Externa (Servicios Profesionales)</li>
+              <li>• <strong>Auxiliar de Mantenimiento y Adecuaciones Físicas (2):</strong> Externa (Temporal por proyecto)</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 14. CÉDULA DE SERVICIO (ITIL) -->
+      <section id="sec-cedula" data-rubric-point="14" class="rubric-section reveal-card bg-white rounded-2xl border border-slate-200 shadow-card p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200 mb-6">
+          <div>
+            <span class="text-xs font-mono font-semibold uppercase tracking-wider text-guinda">Punto 14 • Gestión de Servicios ITIL</span>
+            <h2 class="font-display font-bold text-xl sm:text-2xl text-marino-dark mt-0.5">
+              Cédula de Servicio Completa (RACI, SLA y OLA — ID 202663-1)
+            </h2>
+          </div>
+          <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">RACI Corregida • SLA & OLA</span>
+        </div>
+
+        <!-- Matriz RACI -->
+        <h3 class="font-display font-bold text-sm sm:text-base text-marino-dark mb-2.5">Matriz de Responsabilidades (RACI)</h3>
+        <div class="overflow-x-auto mb-6">
+          <table class="w-full text-center border-collapse text-xs">
+            <thead>
+              <tr class="bg-marino-dark text-white">
+                <th class="p-2.5 text-left rounded-tl-lg">Actividad del Servicio</th>
+                <th class="p-2.5">Ing. de Servicio</th>
+                <th class="p-2.5">Jefe de Área</th>
+                <th class="p-2.5">Diseñador</th>
+                <th class="p-2.5 rounded-tr-lg">Documentador</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr><td class="p-2.5 text-left font-medium">Levantamiento y diagnóstico del sitio</td><td class="p-2.5 font-mono font-bold text-guinda">R</td><td class="p-2.5 font-mono font-bold text-marino">A</td><td class="p-2.5 font-mono">C</td><td class="p-2.5 font-mono">I</td></tr>
+              <tr><td class="p-2.5 text-left font-medium">Diseño de la topología de red física</td><td class="p-2.5 font-mono">C</td><td class="p-2.5 font-mono font-bold text-marino">A</td><td class="p-2.5 font-mono font-bold text-guinda">R</td><td class="p-2.5 font-mono">I</td></tr>
+              <tr><td class="p-2.5 text-left font-medium">Cableado estructurado y certificación de puntos</td><td class="p-2.5 font-mono font-bold text-guinda">R</td><td class="p-2.5 font-mono font-bold text-marino">A</td><td class="p-2.5 font-mono">I</td><td class="p-2.5 font-mono">I</td></tr>
+              <tr><td class="p-2.5 text-left font-medium">Cuarto de telecomunicaciones (rack, energía regulada y UPS)</td><td class="p-2.5 font-mono font-bold text-guinda">R</td><td class="p-2.5 font-mono font-bold text-marino">A</td><td class="p-2.5 font-mono">C</td><td class="p-2.5 font-mono">I</td></tr>
+              <tr><td class="p-2.5 text-left font-medium">Instalación de equipos de red (switches, router/firewall, AP)</td><td class="p-2.5 font-mono font-bold text-guinda">R</td><td class="p-2.5 font-mono font-bold text-marino">A</td><td class="p-2.5 font-mono">C</td><td class="p-2.5 font-mono">I</td></tr>
+              <tr><td class="p-2.5 text-left font-medium">Configuración de VLAN, direccionamiento IP y respaldos</td><td class="p-2.5 font-mono font-bold text-guinda">R</td><td class="p-2.5 font-mono font-bold text-marino">A</td><td class="p-2.5 font-mono">C</td><td class="p-2.5 font-mono">I</td></tr>
+              <tr><td class="p-2.5 text-left font-medium">Pruebas de aceptación y capacitación al personal de TI</td><td class="p-2.5 font-mono font-bold text-guinda">R</td><td class="p-2.5 font-mono font-bold text-marino">A</td><td class="p-2.5 font-mono">I</td><td class="p-2.5 font-mono">I</td></tr>
+              <tr><td class="p-2.5 text-left font-medium">Documentación técnica (diagramas e inventario)</td><td class="p-2.5 font-mono">C</td><td class="p-2.5 font-mono font-bold text-marino">A</td><td class="p-2.5 font-mono">C</td><td class="p-2.5 font-mono font-bold text-guinda">R</td></tr>
+            </tbody>
+          </table>
+          <p class="text-[11px] text-slate-500 mt-1.5">
+            <strong>R:</strong> Ejecuta • <strong>A:</strong> Aprueba • <strong>C:</strong> Se consulta • <strong>I:</strong> Se informa.
+          </p>
+        </div>
+
+        <!-- SLA -->
+        <h3 class="font-display font-bold text-sm sm:text-base text-marino-dark mb-2.5">SLA — Compromisos con los Usuarios</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 text-xs">
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60">
+            <h4 class="font-display font-bold text-guinda text-sm mb-1">Disponibilidad (24/7 • Meta 99% Mensual)</h4>
+            <p class="text-slate-700 leading-relaxed">
+              Servicio disponible 24/7 con meta del <strong>99% mensual</strong> (máximo ~7 h al mes sin servicio por fallas). Fórmula: <code>(720 h − 7 h) / 720 h × 100 = 99%</code>. No cuentan cortes del proveedor de Internet (ISP) ni mantenimientos avisados con 3 días de anticipación.
+            </p>
+          </div>
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60">
+            <h4 class="font-display font-bold text-marino text-sm mb-1">Soporte Remoto y Presencial (L–V 09:00–16:00 h)</h4>
+            <p class="text-slate-700 leading-relaxed">
+              Atención por extensión (669 / 123) o correo; lo reportado fuera de horario se atiende el siguiente día hábil. Primero remoto y luego en sitio. Meta: <strong>≥ 85%</strong> de reportes resueltos a tiempo.
+            </p>
+          </div>
+          <div class="p-4 rounded-xl border border-slate-200 bg-white">
+            <h4 class="font-display font-bold text-marino-dark text-sm mb-1">Tiempos por Prioridad (Horario Hábil)</h4>
+            <ul class="space-y-1 text-slate-700">
+              <li>• <strong>Crítica</strong> (toda la red o Internet caída): Atención <strong>1 h</strong> / Solución <strong>8 h</strong>.</li>
+              <li>• <strong>Alta</strong> (falla switch o AP y un área sin red): Atención <strong>2 h</strong> / Solución <strong>1 día hábil</strong>.</li>
+              <li>• <strong>Media</strong> (falla nodo o equipo de usuario): Atención <strong>1 día hábil</strong> / Solución <strong>3 días hábiles</strong>.</li>
+              <li>• <strong>Baja</strong> (nodo nuevo, cambio VLAN, alta con material): Atención <strong>2 días hábiles</strong> / Solución <strong>5 días hábiles</strong>.</li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-xl border border-slate-200 bg-white">
+            <h4 class="font-display font-bold text-marino-dark text-sm mb-1">Confidencialidad y Seguridad</h4>
+            <p class="text-slate-700 leading-relaxed mb-1.5">
+              <strong>Confidencialidad:</strong> Claves, diagramas, IPs y respaldos solo para personal de TI autorizado; TI no revisa el contenido del tráfico de usuarios.
+            </p>
+            <p class="text-slate-700 leading-relaxed">
+              <strong>Seguridad:</strong> VLANs separadas, WPA3-Enterprise (802.1X), portal cautivo para invitados, firewall con denegar todo por defecto, SSH/HTTPS y rack con llave.
+            </p>
+          </div>
+        </div>
+
+        <!-- OLA -->
+        <h3 class="font-display font-bold text-sm sm:text-base text-marino-dark mb-2.5">OLA — Infraestructura de Red y Software de Gestión</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-1.5">
+            <h4 class="font-display font-bold text-guinda text-sm">Infraestructura de Red</h4>
+            <p><strong>Capacidad:</strong> 1 Gbps cobre, 10 Gbps fibra entre switches, PoE para APs/cámaras; pico enlace &lt;80%, puertos libres ≥10%, ≤25 usuarios/AP.</p>
+            <p><strong>Disponibilidad:</strong> 99% distribución/firewall, 98% APs; UPS ≥15 min (prueba semestral).</p>
+            <p><strong>Seguridad:</strong> Sin claves de fábrica, parches críticos &lt;60 días, reglas de firewall revisadas cada semestre.</p>
+            <p><strong>Respaldos:</strong> Tras cada cambio y mensual fuera del equipo (100% al mes, últimas 6 copias, restauración &lt;2 h).</p>
+            <p><strong>Mantenimiento y Mantenibilidad:</strong> Preventivo semestral (2/año, 100%, aviso 3 días) en vacaciones, fines de semana o &gt;16:00 h; MTTR ≤8 h hábiles, docs ≤10 días hábiles, 1 switch y 1 AP de repuesto.</p>
+          </div>
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-1.5">
+            <h4 class="font-display font-bold text-marino text-sm">Software de Gestión de Red</h4>
+            <p><strong>Capacidad:</strong> 100% de equipos activos monitoreados; uso DHCP &lt;85% por VLAN.</p>
+            <p><strong>Disponibilidad:</strong> 99% en DHCP/DNS y controlador Wi-Fi local (sin licencia anual); alerta por correo en &lt;10 min tras caída.</p>
+            <p><strong>Seguridad:</strong> Sin cuentas compartidas, usuario con MFA, mínimo privilegio, SSH/HTTPS y revisión mensual de bitácora.</p>
+            <p><strong>Respaldos:</strong> Copia semanal (RPO = 7 días, RTO ≤1 día hábil, 4 semanas de copias).</p>
+            <p><strong>Mantenimiento y Mantenibilidad:</strong> Actualizaciones trimestrales (4/año, aviso 3 días) fuera de horario; MTTR ≤1 día hábil y versiones soportadas.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 15. INVENTARIO DE ACTIVOS (ISO/IEC 27001 CONTROL A.8.1.1) -->
+      <section id="sec-activos" data-rubric-point="15" class="rubric-section reveal-card bg-white rounded-2xl border border-slate-200 shadow-card p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200 mb-6">
+          <div>
+            <span class="text-xs font-mono font-semibold uppercase tracking-wider text-guinda">Punto 15 • ISO/IEC 27001 Control A.8.1.1</span>
+            <h2 class="font-display font-bold text-xl sm:text-2xl text-marino-dark mt-0.5">
+              Inventario de Activos (3 Procesos • 9 Activos Únicos)
+            </h2>
+          </div>
+          <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-marino-soft text-marino font-semibold">ESCOM_MAN_01 • ESCOM_SOP_02 • ESCOM_SEG_03</span>
+        </div>
+
+        <div class="no-print flex flex-wrap items-center gap-2 mb-4">
+          <span class="text-xs font-semibold text-slate-600">Filtrar activos:</span>
+          <button type="button" data-filter="ALL" class="inv-filter px-3 py-1 rounded-full text-xs font-semibold bg-marino text-white cursor-pointer">Todos (9)</button>
+          <button type="button" data-filter="ESCOM_MAN_01" class="inv-filter px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Mantenimiento (ESCOM_MAN_01)</button>
+          <button type="button" data-filter="ESCOM_SOP_02" class="inv-filter px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Soporte (ESCOM_SOP_02)</button>
+          <button type="button" data-filter="ESCOM_SEG_03" class="inv-filter px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Seguridad de Red (ESCOM_SEG_03)</button>
+          <button type="button" data-filter="CRITICO" class="inv-filter px-3 py-1 rounded-full text-xs font-semibold bg-guinda-soft text-guinda hover:bg-guinda hover:text-white cursor-pointer">Solo Críticos (8)</button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table id="inventoryTable" class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-marino-dark text-white">
+                <th class="p-2.5 rounded-tl-lg">ID Proceso</th>
+                <th class="p-2.5">ID Activo</th>
+                <th class="p-2.5">Activo de Información</th>
+                <th class="p-2.5">Descripción</th>
+                <th class="p-2.5">Clasificación</th>
+                <th class="p-2.5">Relación</th>
+                <th class="p-2.5 rounded-tr-lg">Responsable</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr data-proc="ESCOM_MAN_01" data-crit="CRITICO">
+                <td class="p-2.5 font-mono">ESCOM_MAN_01</td>
+                <td class="p-2.5 font-mono font-bold text-guinda">ESCOM_CON_01</td>
+                <td class="p-2.5 font-semibold">Equipos de Conmutación y Enrutamiento</td>
+                <td class="p-2.5 text-slate-600">Switches de acceso PoE, switch de núcleo y router/firewall perimetral.</td>
+                <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-semibold">Crítico</span></td>
+                <td class="p-2.5 font-mono">Sí → ESCOM_CAB_02</td>
+                <td class="p-2.5">Jesús Torres Pineda</td>
+              </tr>
+              <tr data-proc="ESCOM_MAN_01" data-crit="CRITICO">
+                <td class="p-2.5 font-mono">ESCOM_MAN_01</td>
+                <td class="p-2.5 font-mono font-bold text-guinda">ESCOM_CAB_02</td>
+                <td class="p-2.5 font-semibold">Cableado Estructurado y Patch Panels</td>
+                <td class="p-2.5 text-slate-600">Cableado horizontal Cat6/Cat6A, enlaces troncales de fibra óptica y paneles etiquetados.</td>
+                <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-semibold">Crítico</span></td>
+                <td class="p-2.5 font-mono">Sí → ESCOM_CON_01</td>
+                <td class="p-2.5">Hervey Gabriel Gutiérrez Prats</td>
+              </tr>
+              <tr data-proc="ESCOM_MAN_01" data-crit="CRITICO">
+                <td class="p-2.5 font-mono">ESCOM_MAN_01</td>
+                <td class="p-2.5 font-mono font-bold text-guinda">ESCOM_ENE_03</td>
+                <td class="p-2.5 font-semibold">Cuarto de Telecomunicaciones y UPS</td>
+                <td class="p-2.5 text-slate-600">Gabinetes (racks), energía regulada, baterías UPS y control de acceso físico al site.</td>
+                <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-semibold">Crítico</span></td>
+                <td class="p-2.5 font-mono">Sí → ESCOM_CON_01</td>
+                <td class="p-2.5">Fernando Muñoz Sánchez</td>
+              </tr>
+              <tr data-proc="ESCOM_SOP_02" data-crit="CRITICO">
+                <td class="p-2.5 font-mono">ESCOM_SOP_02</td>
+                <td class="p-2.5 font-mono font-bold text-marino">ESCOM_ISP_04</td>
+                <td class="p-2.5 font-semibold">Enlaces de Comunicación e Internet</td>
+                <td class="p-2.5 text-slate-600">Servicio principal del proveedor de Internet (ISP).</td>
+                <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-semibold">Crítico</span></td>
+                <td class="p-2.5 font-mono">Sí → ESCOM_CON_01</td>
+                <td class="p-2.5">Jesús Torres Pineda</td>
+              </tr>
+              <tr data-proc="ESCOM_SOP_02" data-crit="CRITICO">
+                <td class="p-2.5 font-mono">ESCOM_SOP_02</td>
+                <td class="p-2.5 font-mono font-bold text-marino">ESCOM_RES_05</td>
+                <td class="p-2.5 font-semibold">Respaldos y Archivos de Configuración</td>
+                <td class="p-2.5 text-slate-600">Copias de seguridad de las configuraciones de switches, router, VLANs y base de datos.</td>
+                <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-semibold">Crítico</span></td>
+                <td class="p-2.5 font-mono">Sí → ESCOM_DOC_06</td>
+                <td class="p-2.5">Hervey Gabriel Gutiérrez Prats</td>
+              </tr>
+              <tr data-proc="ESCOM_SOP_02" data-crit="CRITICO">
+                <td class="p-2.5 font-mono">ESCOM_SOP_02</td>
+                <td class="p-2.5 font-mono font-bold text-marino">ESCOM_DOC_06</td>
+                <td class="p-2.5 font-semibold">Información Documentada y Bitácoras</td>
+                <td class="p-2.5 text-slate-600">Diagramas de topología, inventario de red, manuales operativos y folios de soporte.</td>
+                <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-semibold">Crítico</span></td>
+                <td class="p-2.5 font-mono">Sí → ESCOM_RES_05</td>
+                <td class="p-2.5">Hervey Gabriel Gutiérrez Prats</td>
+              </tr>
+              <tr data-proc="ESCOM_SEG_03" data-crit="CRITICO">
+                <td class="p-2.5 font-mono">ESCOM_SEG_03</td>
+                <td class="p-2.5 font-mono font-bold text-guinda">ESCOM_VLA_07</td>
+                <td class="p-2.5 font-semibold">Segmentación Lógica y Direccionamiento IP</td>
+                <td class="p-2.5 text-slate-600">Redes virtuales (VLAN Usuarios, Administración e Invitados) y tablas de rutas/ACLs.</td>
+                <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-semibold">Crítico</span></td>
+                <td class="p-2.5 font-mono">Sí → ESCOM_WIF_08</td>
+                <td class="p-2.5">Fernando Muñoz Sánchez</td>
+              </tr>
+              <tr data-proc="ESCOM_SEG_03" data-crit="CRITICO">
+                <td class="p-2.5 font-mono">ESCOM_SEG_03</td>
+                <td class="p-2.5 font-mono font-bold text-guinda">ESCOM_WIF_08</td>
+                <td class="p-2.5 font-semibold">Puntos de Acceso Inalámbrico Wi-Fi</td>
+                <td class="p-2.5 text-slate-600">Access Points (AP) de alta densidad alimentados por PoE y control de acceso inalámbrico.</td>
+                <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-semibold">Crítico</span></td>
+                <td class="p-2.5 font-mono">Sí → ESCOM_VLA_07</td>
+                <td class="p-2.5">Jesús Torres Pineda</td>
+              </tr>
+              <tr data-proc="ESCOM_SEG_03" data-crit="NOCRITICO">
+                <td class="p-2.5 font-mono">ESCOM_SEG_03</td>
+                <td class="p-2.5 font-mono font-bold text-guinda">ESCOM_PER_09</td>
+                <td class="p-2.5 font-semibold">Personal Técnico y Administradores de Red</td>
+                <td class="p-2.5 text-slate-600">Ingenieros de servicio, técnicos de cableado y administradores con permisos privilegiados.</td>
+                <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-semibold">No crítico</span></td>
+                <td class="p-2.5 font-mono">Sí → ESCOM_DOC_06</td>
+                <td class="p-2.5">Jesús Torres Pineda</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 16. MATRIZ DE RIESGOS (ISO/IEC 27000 / 27001) -->
+      <section id="sec-riesgos" data-rubric-point="16" class="rubric-section reveal-card bg-white rounded-2xl border border-slate-200 shadow-card p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200 mb-6">
+          <div>
+            <span class="text-xs font-mono font-semibold uppercase tracking-wider text-guinda">Punto 16 • ISO/IEC 27001 / ISO 27000</span>
+            <h2 class="font-display font-bold text-xl sm:text-2xl text-marino-dark mt-0.5">
+              Matriz de Riesgos: Valoración CID e Infraestructuras Críticas
+            </h2>
+          </div>
+          <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-guinda-soft text-guinda font-semibold">IC Críticas: Grados IV y V</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-marino-dark text-white">
+                <th class="p-2.5 rounded-tl-lg">Activo</th>
+                <th class="p-2.5">Responsable</th>
+                <th class="p-2.5 text-center">C</th>
+                <th class="p-2.5 text-center">I</th>
+                <th class="p-2.5 text-center">D</th>
+                <th class="p-2.5 text-center">Total / Val.</th>
+                <th class="p-2.5 text-center">Criticidad IC</th>
+                <th class="p-2.5 rounded-tr-lg">Controles Aplicados</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr>
+                <td class="p-2.5 font-semibold">Equipos de conmutación y enrutamiento</td>
+                <td class="p-2.5 font-mono">J. Torres</td>
+                <td class="p-2.5 text-center">3</td><td class="p-2.5 text-center">5</td><td class="p-2.5 text-center">5</td>
+                <td class="p-2.5 text-center font-mono">13 • Alto (3)</td>
+                <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded bg-guinda text-white font-mono font-bold">V (IC)</span></td>
+                <td class="p-2.5 text-slate-600">Switches de núcleo redundantes, fuentes dobles y monitoreo SNMP 24/7.</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 font-semibold">Cuarto de telecomunicaciones y UPS</td>
+                <td class="p-2.5 font-mono">F. Muñoz</td>
+                <td class="p-2.5 text-center">1</td><td class="p-2.5 text-center">5</td><td class="p-2.5 text-center">3</td>
+                <td class="p-2.5 text-center font-mono">9 • Medio (2)</td>
+                <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded bg-guinda text-white font-mono font-bold">V (IC)</span></td>
+                <td class="p-2.5 text-slate-600">Baterías redundantes, climatización de respaldo y sensores de temperatura y humo.</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 font-semibold">Enlaces de comunicación e Internet</td>
+                <td class="p-2.5 font-mono">J. Torres</td>
+                <td class="p-2.5 text-center">3</td><td class="p-2.5 text-center">5</td><td class="p-2.5 text-center">4</td>
+                <td class="p-2.5 text-center font-mono">12 • Alto (3)</td>
+                <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded bg-guinda text-white font-mono font-bold">V (IC)</span></td>
+                <td class="p-2.5 text-slate-600">Doble proveedor con balanceo automático, SLA de 4 h y filtrado anti-DDoS (datos móviles mientras se contrata).</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 font-semibold">Segmentación lógica y direccionamiento IP</td>
+                <td class="p-2.5 font-mono">F. Muñoz</td>
+                <td class="p-2.5 text-center">4</td><td class="p-2.5 text-center">5</td><td class="p-2.5 text-center">4</td>
+                <td class="p-2.5 text-center font-mono">13 • Alto (3)</td>
+                <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded bg-guinda text-white font-mono font-bold">V (IC)</span></td>
+                <td class="p-2.5 text-slate-600">VLAN críticas aisladas, denegar por defecto, ACL restrictivas, DHCP Snooping y monitoreo de tráfico.</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 font-semibold">Cableado estructurado y patch panels</td>
+                <td class="p-2.5 font-mono">H. G. Gutiérrez</td>
+                <td class="p-2.5 text-center">2</td><td class="p-2.5 text-center">4</td><td class="p-2.5 text-center">5</td>
+                <td class="p-2.5 text-center font-mono">11 • Alto (3)</td>
+                <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded bg-marino text-white font-mono font-bold">IV (IC)</span></td>
+                <td class="p-2.5 text-slate-600">Troncales de fibra redundantes, canalización protegida y certificación TIA/EIA.</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 font-semibold">Respaldos y archivos de configuración</td>
+                <td class="p-2.5 font-mono">H. G. Gutiérrez</td>
+                <td class="p-2.5 text-center">5</td><td class="p-2.5 text-center">5</td><td class="p-2.5 text-center">4</td>
+                <td class="p-2.5 text-center font-mono">14 • Alto (3)</td>
+                <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded bg-marino text-white font-mono font-bold">IV (IC)</span></td>
+                <td class="p-2.5 text-slate-600">Copias cifradas AES-256 en sitio alterno y pruebas de restauración.</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 font-semibold">Puntos de acceso Wi-Fi</td>
+                <td class="p-2.5 font-mono">J. Torres</td>
+                <td class="p-2.5 text-center">4</td><td class="p-2.5 text-center">4</td><td class="p-2.5 text-center">4</td>
+                <td class="p-2.5 text-center font-mono">12 • Alto (3)</td>
+                <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-mono font-bold">III</span></td>
+                <td class="p-2.5 text-slate-600">WPA3-Enterprise (802.1X), portal cautivo y detección de Rogue AP.</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 font-semibold">Personal técnico y administradores</td>
+                <td class="p-2.5 font-mono">J. Torres</td>
+                <td class="p-2.5 text-center">3</td><td class="p-2.5 text-center">4</td><td class="p-2.5 text-center">3</td>
+                <td class="p-2.5 text-center font-mono">10 • Medio (2)</td>
+                <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-mono font-bold">III</span></td>
+                <td class="p-2.5 text-slate-600">Cuentas individuales con MFA, mínimo privilegio y capacitación anual.</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 font-semibold">Información documentada y bitácoras</td>
+                <td class="p-2.5 font-mono">H. G. Gutiérrez</td>
+                <td class="p-2.5 text-center">4</td><td class="p-2.5 text-center">4</td><td class="p-2.5 text-center">3</td>
+                <td class="p-2.5 text-center font-mono">11 • Alto (3)</td>
+                <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-mono font-bold">II</span></td>
+                <td class="p-2.5 text-slate-600">Repositorio con acceso por roles, credenciales cifradas, cuarto con llave/biométrico, bitácora y port-security.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 17. BIA TÁCTICO (3 PROCESOS) -->
+      <section id="sec-bia-tactico" data-rubric-point="17" class="rubric-section reveal-card bg-white rounded-2xl border border-slate-200 shadow-card p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200 mb-6">
+          <div>
+            <span class="text-xs font-mono font-semibold uppercase tracking-wider text-guinda">Punto 17 • ISO 22301 (3 BIA Tácticos)</span>
+            <h2 class="font-display font-bold text-xl sm:text-2xl text-marino-dark mt-0.5">
+              BIA Táctico de los 3 Procesos
+            </h2>
+          </div>
+          <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-marino-soft text-marino font-semibold">Seguridad • Mantenimiento • Operación y Soporte</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 text-xs">
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50">
+            <span class="font-mono font-bold text-guinda">1. ESCOM_SEG_03 • SEGURIDAD DE RED</span>
+            <h3 class="font-display font-bold text-sm text-slate-900 mt-0.5">Firewall, VLAN, ACL y Acceso Wi-Fi</h3>
+            <p class="mt-2"><strong>MTPoD / MAO:</strong> &lt; 5 hrs • <strong>RTO:</strong> &lt; 2 hrs (2 hrs)</p>
+            <p class="mt-1 text-slate-700"><strong>MBCO:</strong> Firewall activo con regla de denegar todo y VLAN Administración aislada; si no se garantiza, apagar VLAN/Wi-Fi de invitados y usar consola local.</p>
+            <p class="mt-2 text-slate-600"><strong>Actividades (A1–A8):</strong> Reglas firewall/ACL, VLANs, MFA, WPA3-Enterprise, parches (&lt;60 días), bitácoras/Rogue AP, acceso físico y aislamiento (&lt;15 min).</p>
+          </div>
+
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50">
+            <span class="font-mono font-bold text-marino">2. ESCOM_MAN_01 • MANTENIMIENTO</span>
+            <h3 class="font-display font-bold text-sm text-slate-900 mt-0.5">Cableado, Rack, UPS y Equipos</h3>
+            <p class="mt-2"><strong>MTPoD / MAO:</strong> &lt; 120 hrs • <strong>RTO:</strong> &lt; 48 hrs (1 día hábil)</p>
+            <p class="mt-1 text-slate-700"><strong>MBCO:</strong> Correctivo de fallas Críticas y Altas con ≥1 switch y ≥1 AP de repuesto, más vigilancia de temperatura y UPS (preventivo posponible hasta 30 días).</p>
+            <p class="mt-2 text-slate-600"><strong>Actividades (A1–A7):</strong> Limpieza semestral, UPS (≥15 min), etiquetas TIA/EIA-606, reemplazo correctivo, ventanas con aviso de 3 días, repuestos y docs (≤10 días hábiles).</p>
+          </div>
+
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50">
+            <span class="font-mono font-bold text-guinda">3. ESCOM_SOP_02 • OPERACIÓN Y SOPORTE</span>
+            <h3 class="font-display font-bold text-sm text-slate-900 mt-0.5">Infraestructura y Correo Electrónico</h3>
+            <p class="mt-2"><strong>MTPoD / MAO:</strong> &lt; 24 hrs • <strong>RTO:</strong> &lt; 12 hrs (8 h hábiles SLA)</p>
+            <p class="mt-1 text-slate-700"><strong>MBCO:</strong> Internet ≥50% o enlace respaldo, VLAN Administración conectada a servidores y ≥1 AP por piso (≥60% usuarios críticos cubiertos).</p>
+            <p class="mt-2 text-slate-600"><strong>Actividades (A1–A8):</strong> Folios, diagnóstico remoto/sitio, restauración de configs, escalamiento a ISP, mantenimiento, reemplazo, VLAN/ACL y alertas (&lt;10 min).</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 18. BIA OPERACIONAL (1) -->
+      <section id="sec-bia-operacional" data-rubric-point="18" class="rubric-section reveal-card bg-white rounded-2xl border border-slate-200 shadow-card p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200 mb-6">
+          <div>
+            <span class="text-xs font-mono font-semibold uppercase tracking-wider text-guinda">Punto 18 • ISO 22301 (BIA Operacional)</span>
+            <h2 class="font-display font-bold text-xl sm:text-2xl text-marino-dark mt-0.5">
+              BIA Operacional — Recursos Críticos y RPO (ID 202663-1)
+            </h2>
+          </div>
+          <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-marino-soft text-marino font-semibold">Prioridad 1 (Alta) a 3 (Baja)</span>
+        </div>
+
+        <p class="text-xs sm:text-sm text-slate-700 mb-4 leading-relaxed">
+          <strong>Punto de Recuperación Objetivo (RPO):</strong> Configuraciones de switches, firewall y controlador Wi-Fi respaldadas tras cada cambio y mensualmente (RPO = último cambio registrado; restauración &lt;2 h). Software de gestión (monitoreo, controlador Wi-Fi y DHCP/DNS): copia semanal (RPO = 7 días, RTO = 1 día hábil, 4 semanas).
+        </p>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-marino-dark text-white">
+                <th class="p-2.5 rounded-tl-lg">Rubro de Recursos</th>
+                <th class="p-2.5">Prioridad 1</th>
+                <th class="p-2.5">Prioridad 2</th>
+                <th class="p-2.5 rounded-tr-lg">Prioridad 3</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr><td class="p-2.5 font-semibold">Personal / Gente</td><td class="p-2.5">Jefe de área (J. Torres) e Ing. de servicio (H. G. Gutiérrez, F. Muñoz)</td><td class="p-2.5">Especialista externo config. (Nivel 3)</td><td class="p-2.5">Técnicos cableado (externos) y Documentador (≤10 días hábiles)</td></tr>
+              <tr><td class="p-2.5 font-semibold">Información y Datos</td><td class="p-2.5">Respaldos cifrados de config. (RPO último cambio) y diagramas/VLAN/IP</td><td class="p-2.5">Manuales (electrónico/papel) y bitácoras/folios</td><td class="p-2.5">Copias semanales software gestión (RPO 7 días)</td></tr>
+              <tr><td class="p-2.5 font-semibold">Edificios / Ambiente</td><td class="p-2.5">Cuarto de telecomunicaciones y gabinetes por piso/edificio</td><td class="p-2.5">Oficina de Cómputo (atención reportes)</td><td class="p-2.5">Áreas de resguardo y almacén</td></tr>
+              <tr><td class="p-2.5 font-semibold">Instalaciones y Equipo</td><td class="p-2.5">Energía regulada/UPS (≥15 min), climatización, switches, firewall y fibra</td><td class="p-2.5">Canalización/patch panels, APs y repuestos (1 switch, 1 AP)</td><td class="p-2.5">Herramienta y mobiliario auxiliar</td></tr>
+              <tr><td class="p-2.5 font-semibold">Sistemas TIC</td><td class="p-2.5">Enlace a Internet (ISP) y DHCP / DNS</td><td class="p-2.5">Controlador Wi-Fi local y monitoreo (&lt;10 min)</td><td class="p-2.5">Históricos y respaldos archivados</td></tr>
+              <tr><td class="p-2.5 font-semibold">Transportación / Finanzas / Prov.</td><td class="p-2.5">Traslado crítico, pago ISP y proveedor de Internet (ISP)</td><td class="p-2.5">Importación/reemplazo, fondo de repuestos y distribuidor de red</td><td class="p-2.5">Traslado técnicos, servicios externos y contratista obra civil</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 19. PLAN DE CONTINUIDAD -->
+      <section id="sec-continuidad" data-rubric-point="19" class="rubric-section reveal-card bg-white rounded-2xl border border-slate-200 shadow-card p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200 mb-6">
+          <div>
+            <span class="text-xs font-mono font-semibold uppercase tracking-wider text-guinda">Punto 19 • Continuidad Operativa</span>
+            <h2 class="font-display font-bold text-xl sm:text-2xl text-marino-dark mt-0.5">
+              Plan de Continuidad del Servicio (ID 202663-1)
+            </h2>
+          </div>
+          <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-guinda-soft text-guinda font-semibold">Recuperación y Respaldo</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm">
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60">
+            <h3 class="font-display font-bold text-guinda text-sm mb-1">Respaldo Tras Cada Cambio + Copia Mensual</h3>
+            <p class="text-slate-700 leading-relaxed">
+              Configuraciones cifradas guardadas fuera de los equipos tras cada cambio y una vez al mes (últimas 6 copias; reconfiguración en &lt;2 h), garantizando que el punto de recuperación sea el último cambio registrado.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60">
+            <h3 class="font-display font-bold text-marino text-sm mb-1">Repuestos en Almacén y UPS</h3>
+            <p class="text-slate-700 leading-relaxed">
+              Al menos un switch y un AP listos en almacén para sustitución inmediata, respaldados por UPS (≥15 min, prueba semestral) y enlace ISP con redundancia cuando se justifique.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60">
+            <h3 class="font-display font-bold text-marino text-sm mb-1">Plan B en Papel y Etiquetado</h3>
+            <p class="text-slate-700 leading-relaxed">
+              Bitácora manual y diagramas impresos en el cuarto de telecomunicaciones si fallan los sistemas, apoyados en etiquetas TIA/EIA-606 para ubicar nodos rápidamente.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60">
+            <h3 class="font-display font-bold text-guinda text-sm mb-1">Aislamiento y Escalamiento</h3>
+            <p class="text-slate-700 leading-relaxed">
+              Alertas en &lt;10 min, firewall con denegar todo, aislamiento de VLAN Administración o apagado de red de invitados si se compromete el aislamiento, escalamiento oportuno y actualización documental en ≤10 días hábiles.
+            </p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Botón flotante para regresar arriba -->
+  <button
+    id="btnScrollTop"
+    type="button"
+    aria-label="Regresar arriba"
+    class="no-print fixed bottom-5 right-5 z-30 w-11 h-11 rounded-full bg-guinda hover:bg-guinda-light text-white shadow-elevated flex items-center justify-center opacity-0 pointer-events-none translate-y-3 transition-all duration-300 cursor-pointer"
+  >
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+    </svg>
+  </button>
+
+  <script>
+    (function () {
+      const rubricPoints = [
+        { num: 1, label: 'Portada', target: '#sec-portada' },
+        { num: 2, label: 'Índice', target: '#sec-indice' },
+        { num: 3, label: 'Introducción (≥ 1 cuartilla)', target: '#sec-introduccion' },
+        { num: 4, label: 'Objetivo del servicio de IT', target: '#sec-objetivo' },
+        { num: 5, label: 'Descripción del servicio', target: '#sec-descripcion' },
+        { num: 6, label: 'Misión (de la empresa)', target: '#sec-mision' },
+        { num: 7, label: 'Visión (de la empresa)', target: '#sec-mision' },
+        { num: 8, label: 'Valores (de la empresa)', target: '#sec-mision' },
+        { num: 9, label: 'Metas Corporativas (COBIT • 4 BSC)', target: '#sec-metas-corp' },
+        { num: 10, label: 'Metas IT (COBIT • 4 BSC)', target: '#sec-metas-it' },
+        { num: 11, label: 'Cascada de metas (COBIT • P y S)', target: '#sec-cascada' },
+        { num: 12, label: 'Mapa Estratégico (COBIT / BSC)', target: '#sec-mapa' },
+        { num: 13, label: 'Caso de Negocio (Formato)', target: '#sec-caso-negocio' },
+        { num: 14, label: 'Cédula de Servicio (ITIL completa)', target: '#sec-cedula' },
+        { num: 15, label: 'Inventario de Activos (3 proc. / 9 act.)', target: '#sec-activos' },
+        { num: 16, label: 'Matriz de Riesgos (ISO 27000 • CID/IC)', target: '#sec-riesgos' },
+        { num: 17, label: 'BIA Táctico (3 procesos)', target: '#sec-bia-tactico' },
+        { num: 18, label: 'BIA Operacional (1)', target: '#sec-bia-operacional' },
+        { num: 19, label: 'Plan de Continuidad', target: '#sec-continuidad' }
+      ];
+
+      const STORAGE_KEY = 'escom_7cv4_202663_1_checklist_v2';
+      let checkedSet = new Set(rubricPoints.map((p) => p.num));
+
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const arr = JSON.parse(saved);
+          if (Array.isArray(arr)) checkedSet = new Set(arr);
+        }
+      } catch (_) {}
+
+      function persistChecklist() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(checkedSet)));
+        } catch (_) {}
+      }
+
+      // Renderizar índice en sidebar y sección 2
+      const sidebarIndexNav = document.getElementById('sidebarIndexNav');
+      const fullRubricIndexGrid = document.getElementById('fullRubricIndexGrid');
+
+      sidebarIndexNav.innerHTML = rubricPoints
+        .map(
+          (p) => `
+          <a href="${p.target}" data-rubric-link="${p.num}" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-slate-700 hover:bg-marino-soft hover:text-marino-dark transition">
+            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-700 font-mono font-bold text-[10px] flex items-center justify-center shrink-0">${p.num}</span>
+            <span class="truncate">${p.label}</span>
+          </a>
+        `
+        )
+        .join('');
+
+      fullRubricIndexGrid.innerHTML = rubricPoints
+        .map(
+          (p) => `
+          <a href="${p.target}" class="hover-lift flex items-center justify-between gap-2 p-3 rounded-xl border border-slate-200 bg-slate-50/50 hover:border-guinda/40 hover:bg-guinda-soft/40 transition">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-6 h-6 rounded-lg bg-marino text-white font-mono font-bold text-xs flex items-center justify-center shrink-0">${p.num}</span>
+              <span class="text-xs sm:text-sm font-semibold text-slate-800 truncate">${p.label}</span>
+            </div>
+            <span class="text-[11px] font-mono font-semibold text-emerald-700 shrink-0">✓</span>
+          </a>
+        `
+        )
+        .join('');
+
+      // Drawer móvil
+      const sideDrawer = document.getElementById('sideDrawer');
+      const drawerBackdrop = document.getElementById('drawerBackdrop');
+      const btnDrawerToggle = document.getElementById('btnDrawerToggle');
+
+      function openDrawer() {
+        sideDrawer.classList.remove('-translate-x-full');
+        drawerBackdrop.classList.remove('hidden');
+      }
+      function closeDrawer() {
+        sideDrawer.classList.add('-translate-x-full');
+        drawerBackdrop.classList.add('hidden');
+      }
+
+      btnDrawerToggle.addEventListener('click', openDrawer);
+      drawerBackdrop.addEventListener('click', closeDrawer);
+      sidebarIndexNav.querySelectorAll('a').forEach((a) => a.addEventListener('click', closeDrawer));
+
+      // Barra de progreso de scroll y botón subir
+      const scrollProgress = document.getElementById('scrollProgress');
+      const btnScrollTop = document.getElementById('btnScrollTop');
+
+      function handleScroll() {
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
+        scrollProgress.style.width = `${pct}%`;
+
+        if (window.scrollY > 420) {
+          btnScrollTop.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-3');
+          btnScrollTop.classList.add('opacity-100', 'pointer-events-auto', 'translate-y-0');
+        } else {
+          btnScrollTop.classList.add('opacity-0', 'pointer-events-none', 'translate-y-3');
+          btnScrollTop.classList.remove('opacity-100', 'pointer-events-auto', 'translate-y-0');
+        }
+      }
+
+      window.addEventListener('scroll', handleScroll, { passive: true });
+      btnScrollTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+      handleScroll();
+
+      // Animación suave con IntersectionObserver
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const revealEls = document.querySelectorAll('.reveal-card');
+
+      if (prefersReduced || !('IntersectionObserver' in window)) {
+        revealEls.forEach((el) => el.classList.add('is-visible'));
+      } else {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
+        );
+        revealEls.forEach((el) => observer.observe(el));
+      }
+
+      // Explorador interactivo de capas de arquitectura
+      const layerTabs = document.querySelectorAll('.layer-tab');
+      const layerCards = document.querySelectorAll('.layer-card');
+
+      layerTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const selected = tab.getAttribute('data-layer');
+          layerTabs.forEach((t) => {
+            t.className = 'layer-tab px-3 py-1 rounded-lg text-xs font-semibold bg-white/10 text-slate-200 hover:bg-white/20 transition cursor-pointer';
+          });
+          tab.className = 'layer-tab px-3 py-1 rounded-lg text-xs font-semibold bg-white text-marino-dark transition cursor-pointer';
+
+          layerCards.forEach((card) => {
+            const cardLayer = card.getAttribute('data-layer-card');
+            if (selected === 'all' || cardLayer === selected) {
+              card.classList.remove('opacity-35', 'scale-[0.98]');
+              card.classList.add('ring-2', 'ring-white/40');
+              if (selected === 'all') card.classList.remove('ring-2', 'ring-white/40');
+            } else {
+              card.classList.add('opacity-35', 'scale-[0.98]');
+              card.classList.remove('ring-2', 'ring-white/40');
+            }
+          });
+        });
+      });
+
+      // Filtro de inventario de activos
+      const invFilters = document.querySelectorAll('.inv-filter');
+      const invRows = document.querySelectorAll('#inventoryTable tbody tr');
+
+      invFilters.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const f = btn.getAttribute('data-filter');
+          invFilters.forEach((b) => {
+            b.className = 'inv-filter px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer';
+          });
+          btn.className = 'inv-filter px-3 py-1 rounded-full text-xs font-semibold bg-marino text-white transition cursor-pointer';
+
+          invRows.forEach((row) => {
+            const proc = row.getAttribute('data-proc');
+            const crit = row.getAttribute('data-crit');
+            const show = f === 'ALL' || proc === f || (f === 'CRITICO' && crit === 'CRITICO');
+            row.style.display = show ? '' : 'none';
+          });
+        });
+      });
+
+      // Buscador rápido en secciones
+      const quickSearch = document.getElementById('quickSearch');
+      const btnClearSearch = document.getElementById('btnClearSearch');
+      const sections = document.querySelectorAll('section.rubric-section');
+
+      function applySearchFilter() {
+        const term = quickSearch.value.trim().toLowerCase();
+        btnClearSearch.classList.toggle('hidden', term.length === 0);
+
+        sections.forEach((sec) => {
+          if (!term) {
+            sec.style.display = '';
+            return;
+          }
+          const matches = sec.textContent.toLowerCase().includes(term);
+          sec.style.display = matches ? '' : 'none';
+          if (matches) sec.classList.add('is-visible');
+        });
+      }
+
+      quickSearch.addEventListener('input', applySearchFilter);
+      btnClearSearch.addEventListener('click', () => {
+        quickSearch.value = '';
+        applySearchFilter();
+        quickSearch.focus();
+      });
+
+      // Modal de Checklist / Evaluación de los 19 puntos
+      const checklistModal = document.getElementById('checklistModal');
+      const btnChecklistMode = document.getElementById('btnChecklistMode');
+      const btnCloseChecklist = document.getElementById('btnCloseChecklist');
+      const btnDoneChecklist = document.getElementById('btnDoneChecklist');
+      const btnResetChecklist = document.getElementById('btnResetChecklist');
+      const checklistItemsList = document.getElementById('checklistItemsList');
+      const checklistScoreBadge = document.getElementById('checklistScoreBadge');
+
+      function renderChecklistModal() {
+        checklistScoreBadge.textContent = `${checkedSet.size} / ${rubricPoints.length} Cumplidos`;
+        checklistItemsList.innerHTML = rubricPoints
+          .map((p) => {
+            const checked = checkedSet.has(p.num);
+            return `
+              <label class="flex items-center justify-between gap-3 p-2.5 rounded-xl border ${checked ? 'border-emerald-200 bg-emerald-50/50' : 'border-slate-200 bg-white'} cursor-pointer transition">
+                <span class="flex items-center gap-2.5 min-w-0">
+                  <input type="checkbox" data-check-num="${p.num}" ${checked ? 'checked' : ''} class="rounded text-guinda focus:ring-guinda w-4 h-4 cursor-pointer" />
+                  <span class="font-mono font-bold text-xs text-marino">${p.num}.</span>
+                  <span class="font-medium text-slate-800 truncate">${p.label}</span>
+                </span>
+                <a href="${p.target}" data-jump-sec class="text-xs font-semibold text-guinda hover:underline shrink-0">Ver →</a>
+              </label>
+            `;
+          })
+          .join('');
+
+        checklistItemsList.querySelectorAll('input[type="checkbox"]').forEach((chk) => {
+          chk.addEventListener('change', () => {
+            const num = Number(chk.getAttribute('data-check-num'));
+            if (chk.checked) checkedSet.add(num);
+            else checkedSet.delete(num);
+            persistChecklist();
+            checklistScoreBadge.textContent = `${checkedSet.size} / ${rubricPoints.length} Cumplidos`;
+          });
+        });
+
+        checklistItemsList.querySelectorAll('a[data-jump-sec]').forEach((link) => {
+          link.addEventListener('click', () => {
+            checklistModal.classList.add('hidden');
+          });
+        });
+      }
+
+      btnChecklistMode.addEventListener('click', () => {
+        renderChecklistModal();
+        checklistModal.classList.remove('hidden');
+      });
+
+      function closeChecklist() {
+        checklistModal.classList.add('hidden');
+      }
+      btnCloseChecklist.addEventListener('click', closeChecklist);
+      btnDoneChecklist.addEventListener('click', closeChecklist);
+      checklistModal.addEventListener('click', (e) => {
+        if (e.target === checklistModal) closeChecklist();
+      });
+
+      btnResetChecklist.addEventListener('click', () => {
+        checkedSet = new Set(rubricPoints.map((p) => p.num));
+        persistChecklist();
+        renderChecklistModal();
+      });
+    })();
+  </script>
+</body>
+</html>
